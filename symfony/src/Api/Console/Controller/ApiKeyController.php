@@ -50,11 +50,7 @@ class ApiKeyController extends AbstractController
 
         $scopes = [];
         if ($input->type === ApiKeyType::CONSOLE) {
-            $uniqueScopes = [];
-            foreach ($input->scopes as $scope) {
-                $uniqueScopes[$scope->value] = $scope;
-            }
-            $scopes = array_values($uniqueScopes);
+            $scopes = $input->scopes;
 
             if (count($scopes) === 0) {
                 throw new UnprocessableEntityHttpException('At least one scope is required');

@@ -43,7 +43,7 @@ class GetApiKeysTest extends ApiTestCase
         $this->assertSame([], $json[0]['scopes']);
     }
 
-    public function test_get_api_keys_returns_scopes(): void
+    public function test_get_api_keys_drops_unknown_scopes(): void
     {
         [$blog, $user] = BlogFactory::createOneWithUser(
             ['subdomain' => 'ak-list-scopes'],
@@ -52,18 +52,14 @@ class GetApiKeysTest extends ApiTestCase
 
         ApiKeyFactory::createOne([
             'blog' => $blog,
-            'name' => 'Console Key',
             'type' => ApiKeyType::CONSOLE,
-            'api_key' => 'def456',
             'scopes' => ['posts.read', 'unknown.scope', 'tags.write'],
         ]);
 
         $this->consoleBlogApi('GET', 'ak-list-scopes', '/api-keys', user: $user);
 
-        $this->assertResponseIsSuccessful();
         $json = $this->getJson();
         $this->assertIsArray($json[0]);
-        // unknown scopes are dropped
         $this->assertSame(['posts.read', 'tags.write'], $json[0]['scopes']);
     }
 

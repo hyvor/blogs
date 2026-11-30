@@ -40,7 +40,7 @@ class ApiKeyService
         $apiKey->setApiKey(bin2hex(random_bytes(16)));
 
         if ($type === ApiKeyType::CONSOLE) {
-            $apiKey->setScopes(array_map(fn(Scope $scope) => $scope->value, $scopes));
+            $apiKey->setScopes(array_values(array_unique(array_map(fn(Scope $scope) => $scope->value, $scopes))));
         }
 
         $now = $this->now();
