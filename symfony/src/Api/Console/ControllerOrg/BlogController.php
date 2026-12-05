@@ -134,15 +134,6 @@ class BlogController
 
     #[Route('/blog/check-subdomain', methods: ['GET'])]
     #[OrganizationOptional]
-    #[OA\Get(
-        description: 'Checks whether a subdomain can be used for a new blog.',
-        summary: 'Check blog subdomain availability',
-    )]
-    #[OA\Response(
-        response: 200,
-        description: 'Returns whether the subdomain is available.',
-        content: new OA\JsonContent(properties: [new OA\Property(property: 'available', type: 'boolean')]),
-    )]
     public function checkSubdomain(Request $request): JsonResponse
     {
         $subdomain = $request->query->get('subdomain', '');

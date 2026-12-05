@@ -188,11 +188,6 @@ class BlogController
 
     #[Route('/blog', methods: ['DELETE'])]
     #[ScopeRequired(Scope::BLOG_DELETE)]
-    #[OA\Delete(
-        description: 'Permanently deletes the blog and all of its data.',
-        summary: 'Delete the blog',
-    )]
-    #[OA\Response(response: 200, description: 'The blog was deleted.')]
     public function delete(): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();

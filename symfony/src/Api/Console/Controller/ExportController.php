@@ -24,15 +24,6 @@ class ExportController
 
     #[Route('/data/exports', methods: ['GET'])]
     #[ScopeRequired(Scope::EXPORT_MANAGE)]
-    #[OA\Get(
-        description: 'Returns the data exports of the blog.',
-        summary: 'List exports',
-    )]
-    #[OA\Response(
-        response: 200,
-        description: 'Returns the list of exports.',
-        content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: new Model(type: ExportObject::class))),
-    )]
     public function list(): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();
@@ -47,15 +38,6 @@ class ExportController
 
     #[Route('/data/export', methods: ['POST'])]
     #[ScopeRequired(Scope::EXPORT_MANAGE)]
-    #[OA\Post(
-        description: 'Starts a new export of the blog data. The export is processed in the background.',
-        summary: 'Create an export',
-    )]
-    #[OA\Response(
-        response: 200,
-        description: 'Returns the created export.',
-        content: new Model(type: ExportObject::class),
-    )]
     public function create(): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();
