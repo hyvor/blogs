@@ -20,7 +20,7 @@ class ImportController
 
     #[Route('/data/imports', methods: ['GET'])]
     #[ScopeRequired(Scope::IMPORT_MANAGE)]
-    public function getImports(): JsonResponse
+    public function list(): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();
 
