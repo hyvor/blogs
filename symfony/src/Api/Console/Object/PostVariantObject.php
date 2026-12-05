@@ -40,7 +40,7 @@ class PostVariantObject
         $this->content_updated_at = $variant->getContentUpdatedAt()?->getTimestamp();
         $this->published_at = $variant->getPublishedAt()?->getTimestamp();
         $this->seo_primary_keyword = $variant->getSeoPrimaryKeyword();
-        $this->seo_secondary_keywords = $variant->getSeoSecondaryKeywords() ?? [];
+        $this->seo_secondary_keywords = array_values($variant->getSeoSecondaryKeywords() ?? []);
         $this->link_analysis = $variant->getLinkAnalysis() ?? [];
         $this->seo_score = $variant->getSeoScore();
     }

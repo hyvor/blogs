@@ -17,7 +17,7 @@ class WebhookObject
     {
         $this->id = $webhook->getId();
         $this->url = $webhook->getUrl();
-        $this->events = array_map(fn(WebhookEvent $e) => $e->value, $webhook->getEvents());
+        $this->events = array_values(array_map(fn(WebhookEvent $e) => $e->value, $webhook->getEvents()));
         $this->secret = $webhook->getSecret();
     }
 }

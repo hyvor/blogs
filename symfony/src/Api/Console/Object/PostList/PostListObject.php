@@ -70,20 +70,20 @@ class PostListObject
         usort($variants, fn($a, $b) => $a->getLanguage()->getId() <=> $b->getLanguage()->getId());
         $this->variants = array_map(fn($v) => new PostVariantSummaryObject($v), $variants);
 
-        $this->tags = array_map(
+        $this->tags = array_values(array_map(
             fn(Tag $tag) => [
                 'name' => self::primaryVariantName($tag->getVariants()->toArray()),
                 'is_private' => $tag->isPrivate(),
             ],
             $post->getTags()->toArray(),
-        );
-        $this->authors = array_map(
+        ));
+        $this->authors = array_values(array_map(
             fn(User $user) => [
                 'name' => self::primaryVariantName($user->getVariants()->toArray()),
                 'picture_url' => $user->getPictureUrl(),
             ],
             $post->getAuthors()->toArray(),
-        );
+        ));
     }
 
     /**

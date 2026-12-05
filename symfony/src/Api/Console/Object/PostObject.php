@@ -49,7 +49,7 @@ class PostObject
         usort($variants, fn($a, $b) => $a->getLanguage()->getId() <=> $b->getLanguage()->getId());
         $this->variants = array_map(fn($v) => new PostVariantSummaryObject($v), $variants);
 
-        $this->tags = array_map(fn($tag) => $tagObjectFactory->create($tag, $blog), $post->getTags()->toArray());
-        $this->authors = array_map(fn($user) => $userObjectFactory->create($user, $blog), $post->getAuthors()->toArray());
+        $this->tags = array_values(array_map(fn($tag) => $tagObjectFactory->create($tag, $blog), $post->getTags()->toArray()));
+        $this->authors = array_values(array_map(fn($user) => $userObjectFactory->create($user, $blog), $post->getAuthors()->toArray()));
     }
 }

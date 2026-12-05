@@ -5,7 +5,7 @@ nelmio_api_doc:
             description: Console API of HYVOR Blogs
             version: 1.0.0
     areas:
-        console:
+        default:
             disable_default_routes: true
             path_patterns:
                 - ^/api/console

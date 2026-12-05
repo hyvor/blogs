@@ -25,10 +25,10 @@ class AiMessageObject
         $this->created_at = $message->getCreatedAt()->getTimestamp();
         $this->role = $message->getRole();
 
-        $this->events = array_map(
+        $this->events = array_values(array_map(
             fn ($event) => new AiMessageEventObject($event),
             $message->getEvents()->toArray()
-        );
+        ));
 
         $this->content = implode('', array_map(
             fn (AiMessageEventObject $event) => $event->content ?? '',
