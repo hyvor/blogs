@@ -16,7 +16,7 @@ class PostSuggestionObject
     public string $author;
     // milliseconds since epoch, matching @hyvor/richtext's SuggestionSourceEntry.timestamp
     public int $timestamp;
-    /** @var PostSuggestionReplyObject[] */
+    /** @var list<PostSuggestionReplyObject> */
     public array $comments;
 
     public function __construct(PostSuggestion $suggestion)
@@ -24,9 +24,9 @@ class PostSuggestionObject
         $this->id = $suggestion->getId();
         $this->author = 'user:' . $suggestion->getAuthorUserId();
         $this->timestamp = $suggestion->getCreatedAt()->getTimestamp() * 1000;
-        $this->comments = array_map(
+        $this->comments = array_values(array_map(
             fn(PostSuggestionReply $reply) => new PostSuggestionReplyObject($reply),
             $suggestion->getReplies()->toArray(),
-        );
+        ));
     }
 }

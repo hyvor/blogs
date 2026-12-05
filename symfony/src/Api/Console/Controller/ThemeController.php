@@ -41,7 +41,7 @@ class ThemeController
 
     #[Route('/theme', methods: ['POST'])]
     #[ScopeRequired(Scope::THEMES_WRITE)]
-    public function uploadTheme(Request $request): JsonResponse
+    public function upload(Request $request): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();
 
@@ -74,7 +74,7 @@ class ThemeController
 
     #[Route('/theme', methods: ['PATCH'])]
     #[ScopeRequired(Scope::THEMES_WRITE)]
-    public function changeTheme(
+    public function update(
         #[MapRequestPayload] ChangeThemeInput $input,
     ): JsonResponse {
         $blog = $this->blogAuthListener->getBlog();
@@ -103,7 +103,7 @@ class ThemeController
 
     #[Route('/theme/download', methods: ['GET'])]
     #[ScopeRequired(Scope::THEMES_READ)]
-    public function downloadTheme(): Response
+    public function download(): Response
     {
         $blog = $this->blogAuthListener->getBlog();
 
@@ -127,7 +127,7 @@ class ThemeController
 
     #[Route('/theme/files', methods: ['GET'])]
     #[ScopeRequired(Scope::THEMES_READ)]
-    public function getAllFiles(): JsonResponse
+    public function listFiles(): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();
 
@@ -197,7 +197,7 @@ class ThemeController
 
     #[Route('/theme/file/name-available', methods: ['GET'])]
     #[ScopeRequired(Scope::THEMES_READ)]
-    public function isFileNameAvailable(
+    public function checkFileNameAvailability(
         #[MapQueryString] CheckThemeFileNameAvailableInput $input,
     ): JsonResponse {
         $blog = $this->blogAuthListener->getBlog();
