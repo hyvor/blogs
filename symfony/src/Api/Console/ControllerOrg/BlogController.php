@@ -18,6 +18,7 @@ use Hyvor\Internal\Auth\AuthInterface;
 use Hyvor\Internal\Billing\BillingInterface;
 use Hyvor\Internal\Billing\License\BlogsLicense;
 use Hyvor\Internal\Bundle\Comms\Exception\CommsApiFailedException;
+use Hyvor\Internal\CloudApi\ConsoleApiAuth\OrgEndpoint;
 use Hyvor\Internal\InternalConfig;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -47,6 +48,7 @@ class BlogController
      * @throws HyvorUserNotFoundException
      */
     #[Route('/blog', methods: ['POST'])]
+    #[OrgEndpoint]
     #[OA\Post(
         description: 'Creates a new blog for the current organization.',
         summary: 'Create a blog',
