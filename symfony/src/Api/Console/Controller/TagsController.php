@@ -29,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-class TagController
+class TagsController
 {
     public function __construct(
         private ConsoleApiAuthorizationListener $blogAuthListener,

@@ -26,7 +26,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-class NavigationController
+class NavigationsController
 {
     public function __construct(
         private ConsoleApiAuthorizationListener $blogAuthListener,

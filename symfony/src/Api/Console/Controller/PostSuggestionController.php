@@ -37,7 +37,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
  * (get/create/reply/editReply/deleteReply/resolve) and `resolveAuthor` to the backend -
  * see App\Service\Post\Suggestion\PostSuggestionService. Every route here is
  * post_variant-scoped: a suggestion id is only ever read/mutated after resolving the
- * variant from {id}+language_id, same as PostController's other variant routes, so one
+ * variant from {id}+language_id, same as PostsController's other variant routes, so one
  * variant's suggestions can't be read/touched through another.
  */
 class PostSuggestionController

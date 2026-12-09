@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Webhook;
 
-use App\Api\Console\Controller\WebhookController;
+use App\Api\Console\Controller\WebhooksController;
 use App\Api\Console\Object\WebhookObject;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Enum\WebhookEvent;
@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 use function Zenstruck\Foundry\Persistence\refresh;
 
-#[CoversClass(WebhookController::class)]
+#[CoversClass(WebhooksController::class)]
 #[CoversClass(WebhookObject::class)]
 #[CoversClass(WebhookService::class)]
 class UpdateWebhookTest extends ApiTestCase

@@ -29,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Uid\Uuid;
 
-class BlogController
+class BlogsController
 {
     public function __construct(
         private ConsoleApiAuthorizationListener $authListener,

@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Language;
 
-use App\Api\Console\Controller\LanguageController;
+use App\Api\Console\Controller\LanguagesController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\PostVariant;
 use App\Entity\TagVariant;
@@ -17,7 +17,7 @@ use App\Tests\Factory\TagFactory;
 use App\Tests\Factory\TagVariantFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(LanguageController::class)]
+#[CoversClass(LanguagesController::class)]
 #[CoversClass(LanguageService::class)]
 #[CoversClass(LanguageChangedEvent::class)]
 class DeleteLanguageTest extends ApiTestCase

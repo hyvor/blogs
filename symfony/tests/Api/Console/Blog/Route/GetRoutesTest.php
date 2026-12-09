@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Route;
 
-use App\Api\Console\Controller\RouteController;
+use App\Api\Console\Controller\RoutesController;
 use App\Api\Console\Object\RouteObject;
 use App\Entity\Enum\UserStatus;
 use App\Tests\Case\ApiTestCase;
@@ -11,7 +11,7 @@ use App\Tests\Factory\RouteFactory;
 use Hyvor\Internal\Auth\AuthFake;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(RouteController::class)]
+#[CoversClass(RoutesController::class)]
 #[CoversClass(RouteObject::class)]
 class GetRoutesTest extends ApiTestCase
 {

@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\User;
 
-use App\Api\Console\Controller\UserController;
+use App\Api\Console\Controller\UsersController;
 use App\Entity\Enum\UserRole;
 use App\Entity\UserVariant;
 use App\Service\User\Event\UserDeletedEvent;
@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 use function Zenstruck\Foundry\Persistence\refresh;
 
-#[CoversClass(UserController::class)]
+#[CoversClass(UsersController::class)]
 #[CoversClass(UserService::class)]
 #[CoversClass(UserDeletedEvent::class)]
 #[CoversClass(UserVariantDeletedEvent::class)]

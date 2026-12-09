@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Redirect;
 
-use App\Api\Console\Controller\RedirectController;
+use App\Api\Console\Controller\RedirectsController;
 use App\Api\Console\Object\RedirectObject;
 use App\Entity\Enum\RedirectType;
 use App\Entity\Enum\UserStatus;
@@ -13,7 +13,7 @@ use App\Tests\Factory\RedirectFactory;
 use Hyvor\Internal\Auth\AuthFake;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(RedirectController::class)]
+#[CoversClass(RedirectsController::class)]
 #[CoversClass(RedirectObject::class)]
 #[CoversClass(RedirectService::class)]
 class GetRedirectsTest extends ApiTestCase

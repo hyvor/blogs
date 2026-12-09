@@ -2,7 +2,7 @@
 
 namespace Api\Console\Org;
 
-use App\Api\Console\ControllerOrg\BlogController;
+use App\Api\Console\ControllerOrg\BlogsController;
 use App\Service\Blog\BlogService;
 use App\Tests\Case\ApiTestCase;
 use App\Tests\Factory\BlogFactory;
@@ -10,7 +10,7 @@ use Hyvor\Internal\Auth\AuthFake;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 
-#[CoversClass(BlogController::class)]
+#[CoversClass(BlogsController::class)]
 #[CoversClass(BlogService::class)]
 class CheckSubdomainTest extends ApiTestCase
 {

@@ -3,7 +3,7 @@
 namespace App\Tests\Api\Console\Blog\Document;
 
 use App\Api\Console\Controller\DocumentsController;
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Api\Console\Object\PostObject;
 use App\Api\Console\Object\PostObjectFactory;
 use App\Entity\Enum\UserStatus;
@@ -19,7 +19,7 @@ use App\Tests\Factory\TagVariantFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(PostObject::class)]
 #[CoversClass(PostObjectFactory::class)]

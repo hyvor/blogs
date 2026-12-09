@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Language;
 
-use App\Api\Console\Controller\LanguageController;
+use App\Api\Console\Controller\LanguagesController;
 use App\Api\Console\Object\LanguageObject;
 use App\Entity\Enum\UserStatus;
 use App\Service\Language\Event\LanguageChangedEvent;
@@ -16,7 +16,7 @@ use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(LanguageController::class)]
+#[CoversClass(LanguagesController::class)]
 #[CoversClass(LanguageObject::class)]
 #[CoversClass(LanguageService::class)]
 #[CoversClass(LanguageChangedEvent::class)]

@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Route;
 
-use App\Api\Console\Controller\RouteController;
+use App\Api\Console\Controller\RoutesController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Route;
 use App\Service\Route\Event\RouteChangedEvent;
@@ -12,7 +12,7 @@ use App\Tests\Factory\BlogFactory;
 use App\Tests\Factory\RouteFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(RouteController::class)]
+#[CoversClass(RoutesController::class)]
 #[CoversClass(RouteService::class)]
 #[CoversClass(RouteChangedEvent::class)]
 class DeleteRouteTest extends ApiTestCase

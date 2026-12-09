@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Entity\Enum\PostVariantStatus;
 use App\Service\Post\Event\PostVariantUnpublishedEvent;
 use App\Service\Post\PostService;
@@ -15,7 +15,7 @@ use App\Tests\Factory\RouteFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(PostVariantUnpublishedEvent::class)]
 class UnpublishPostVariantTest extends ApiTestCase

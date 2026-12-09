@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\User;
 
-use App\Api\Console\Controller\UserController;
+use App\Api\Console\Controller\UsersController;
 use App\Entity\Enum\UserRole;
 use App\Entity\Enum\UserStatus;
 use App\Service\Integration\HyvorPost\HyvorPostService;
@@ -13,7 +13,7 @@ use App\Tests\Factory\BlogFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(UserController::class)]
+#[CoversClass(UsersController::class)]
 #[CoversClass(UserService::class)]
 #[CoversClass(UserUpdatedEvent::class)]
 class UpdateUserTest extends ApiTestCase

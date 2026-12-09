@@ -41,7 +41,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 
-class PostController
+class PostsController
 {
     public function __construct(
         private ConsoleApiAuthorizationListener $blogAuthListener,

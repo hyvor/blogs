@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\User;
 
-use App\Api\Console\Controller\UserController;
+use App\Api\Console\Controller\UsersController;
 use App\Entity\UserVariant;
 use App\Service\User\Event\UserVariantDeletedEvent;
 use App\Service\User\UserService;
@@ -13,7 +13,7 @@ use App\Tests\Factory\UserFactory;
 use App\Tests\Factory\UserVariantFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(UserController::class)]
+#[CoversClass(UsersController::class)]
 #[CoversClass(UserService::class)]
 #[CoversClass(UserVariantDeletedEvent::class)]
 class DeleteUserVariantTest extends ApiTestCase

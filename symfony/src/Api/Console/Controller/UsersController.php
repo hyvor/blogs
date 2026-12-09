@@ -38,7 +38,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-class UserController
+class UsersController
 {
     private const USERS_LIMIT_MESSAGE = 'You have reached the maximum number of users allowed per blog in your plan. Please upgrade your plan to add more users.';
 

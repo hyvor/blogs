@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Webhook;
 
-use App\Api\Console\Controller\WebhookController;
+use App\Api\Console\Controller\WebhooksController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Webhook;
 use App\Service\Webhook\WebhookService;
@@ -11,7 +11,7 @@ use App\Tests\Factory\BlogFactory;
 use App\Tests\Factory\WebhookFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(WebhookController::class)]
+#[CoversClass(WebhooksController::class)]
 #[CoversClass(WebhookService::class)]
 class DeleteWebhookTest extends ApiTestCase
 {

@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Org;
 
-use App\Api\Console\ControllerOrg\BlogController;
+use App\Api\Console\ControllerOrg\BlogsController;
 use App\Entity\Blog;
 use App\Entity\BlogVariant;
 use App\Entity\Enum\BlogType;
@@ -34,7 +34,7 @@ use Hyvor\Internal\Deployment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpFoundation\Response;
 
-#[CoversClass(BlogController::class)]
+#[CoversClass(BlogsController::class)]
 #[CoversClass(BlogCreator::class)]
 #[CoversClass(BlogCreatedEvent::class)]
 class CreateBlogTest extends ApiTestCase

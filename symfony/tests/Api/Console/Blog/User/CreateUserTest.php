@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\User;
 
-use App\Api\Console\Controller\UserController;
+use App\Api\Console\Controller\UsersController;
 use App\Entity\User as BlogUser;
 use App\Service\Integration\HyvorPost\SyncBlogUsersToNewsletterMessage;
 use App\Service\User\Event\UserCreatedEvent;
@@ -32,7 +32,7 @@ use Symfony\Component\HttpClient\Psr18Client;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpFoundation\Response;
 
-#[CoversClass(UserController::class)]
+#[CoversClass(UsersController::class)]
 #[CoversClass(UserService::class)]
 #[CoversClass(UserCreatedEvent::class)]
 class CreateUserTest extends ApiTestCase
