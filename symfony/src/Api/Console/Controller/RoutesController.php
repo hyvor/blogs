@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-class RouteController
+class RoutesController
 {
     public function __construct(
         private ConsoleApiAuthorizationListener $blogAuthListener,

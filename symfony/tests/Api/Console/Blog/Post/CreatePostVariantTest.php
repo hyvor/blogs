@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\PostVariant;
 use App\Service\Post\Event\PostVariantCreatedEvent;
@@ -15,7 +15,7 @@ use App\Tests\Factory\PostVariantFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(PostVariantCreatedEvent::class)]
 class CreatePostVariantTest extends ApiTestCase

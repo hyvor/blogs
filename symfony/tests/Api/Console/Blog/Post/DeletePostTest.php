@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Enum\WebhookEvent;
 use App\Entity\WebhookDelivery;
@@ -20,7 +20,7 @@ use App\Tests\Factory\WebhookFactory;
 use App\Service\Webhook\Message\WebhookDeliverMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(PostDeletedEvent::class)]
 class DeletePostTest extends ApiTestCase

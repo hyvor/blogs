@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Webhook;
 
-use App\Api\Console\Controller\WebhookController;
+use App\Api\Console\Controller\WebhooksController;
 use App\Api\Console\Object\WebhookDeliveryObject;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Enum\WebhookDeliveryStatus;
@@ -14,7 +14,7 @@ use App\Tests\Factory\WebhookDeliveryFactory;
 use App\Tests\Factory\WebhookFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(WebhookController::class)]
+#[CoversClass(WebhooksController::class)]
 #[CoversClass(WebhookDeliveryObject::class)]
 #[CoversClass(WebhookDeliveryService::class)]
 class GetWebhookDeliveriesTest extends ApiTestCase

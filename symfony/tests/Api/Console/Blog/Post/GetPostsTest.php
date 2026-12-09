@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Api\Console\Object\PostList\PostListObject;
 use App\Api\Console\Object\PostList\PostListObjectFactory;
 use App\Api\Console\Object\PostVariantSummaryObject;
@@ -18,7 +18,7 @@ use App\Tests\Factory\TagFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(PostListObject::class)]
 #[CoversClass(PostListObjectFactory::class)]

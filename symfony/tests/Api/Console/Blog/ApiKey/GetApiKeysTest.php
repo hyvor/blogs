@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\ApiKey;
 
-use App\Api\Console\Controller\ApiKeyController;
+use App\Api\Console\Controller\ApiKeysController;
 use App\Api\Console\Object\ApiKeyObject;
 use App\Entity\Enum\ApiKeyType;
 use App\Entity\Enum\UserStatus;
@@ -13,7 +13,7 @@ use App\Tests\Factory\BlogFactory;
 use Hyvor\Internal\Auth\AuthFake;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(ApiKeyController::class)]
+#[CoversClass(ApiKeysController::class)]
 #[CoversClass(ApiKeyObject::class)]
 #[CoversClass(ApiKeyService::class)]
 class GetApiKeysTest extends ApiTestCase

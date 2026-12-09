@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Navigation;
 
-use App\Api\Console\Controller\NavigationController;
+use App\Api\Console\Controller\NavigationsController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Navigation;
 use App\Service\Navigation\Event\NavigationChangedEvent;
@@ -12,7 +12,7 @@ use App\Tests\Factory\BlogFactory;
 use App\Tests\Factory\NavigationFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(NavigationController::class)]
+#[CoversClass(NavigationsController::class)]
 #[CoversClass(NavigationService::class)]
 #[CoversClass(NavigationChangedEvent::class)]
 class DeleteNavigationTest extends ApiTestCase
