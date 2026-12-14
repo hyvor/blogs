@@ -1,6 +1,6 @@
 services:
   frontend:
-    container_name: hyvor-blogs-frontend
+    container_name: hyvor-${COMPONENT_INSTANCE:-blogs}-frontend
     build:
       context: .
       target: frontend-dev
@@ -14,12 +14,12 @@ services:
       - ./frontend/tsconfig.json:/app/frontend/tsconfig.json
       - ./frontend/svelte.config.js:/app/frontend/svelte.config.js
     labels:
-      traefik.enable: true
-      traefik.http.routers.hyvor-blogs-frontend.rule: Host(`blogs.hyvor.localhost`)
-      traefik.http.routers.hyvor-blogs-frontend.entrypoints: https
-      traefik.http.routers.hyvor-blogs-frontend.tls: true
-      traefik.http.routers.hyvor-blogs-frontend.middlewares: vite-retry@file
-      traefik.http.services.hyvor-blogs-frontend.loadbalancer.server.port: 36201
+      - "traefik.enable=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-frontend.rule=Host(`${COMPONENT_HOST:-blogs.hyvor.localhost}`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-frontend.entrypoints=https"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-frontend.tls=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-frontend.middlewares=vite-retry@file"
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-blogs}-frontend.loadbalancer.server.port=36201"
 
     networks:
       - hyvor-network
@@ -27,46 +27,50 @@ services:
     profiles: [dev]
 
   backend:
-    container_name: hyvor-blogs-backend
+    container_name: hyvor-${COMPONENT_INSTANCE:-blogs}-backend
     build:
       context: .
       target: backend-dev
     volumes:
       - ./symfony:/app/backend
       - /app/backend/vendor
-      #- ../internal:/app/backend/vendor/hyvor/internal:ro
+      #- ${HYVOR_DEV_DIR:-..}/internal:/app/backend/vendor/hyvor/internal:ro
+    environment:
+      COMPONENT_INSTANCE: ${COMPONENT_INSTANCE:-blogs}
+      COMPONENT_HOST: ${COMPONENT_HOST:-blogs.hyvor.localhost}
+      COMPONENT_DB: ${COMPONENT_DB:-hyvor_blogs}
     labels:
-      traefik.enable: true
+      - "traefik.enable=true"
       # backend
-      traefik.http.routers.hyvor-blogs-backend.rule: Host(`blogs.hyvor.localhost`) && (PathPrefix(`/api`) || PathPrefix(`/blog/`))
-      traefik.http.routers.hyvor-blogs-backend.entrypoints: https
-      traefik.http.routers.hyvor-blogs-backend.tls: true
-      traefik.http.routers.hyvor-blogs-backend.service: hyvor-blogs-backend
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-backend.rule=Host(`${COMPONENT_HOST:-blogs.hyvor.localhost}`) && (PathPrefix(`/api`) || PathPrefix(`/blog/`))"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-backend.entrypoints=https"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-backend.tls=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-backend.service=hyvor-${COMPONENT_INSTANCE:-blogs}-backend"
 
       # subdirectory hosting
-      traefik.http.routers.hyvor-blogs-subdir.rule: HostRegexp(`^.+\.hyvorblogs\.localhost$`)
-      traefik.http.routers.hyvor-blogs-subdir.entrypoints: http
-      traefik.http.routers.hyvor-blogs-subdir.service: hyvor-blogs-backend
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-subdir.rule=HostRegexp(`^.+\\.hyvorblogs-${COMPONENT_INSTANCE:-blogs}\\.localhost$`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-subdir.entrypoints=http"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-subdir.service=hyvor-${COMPONENT_INSTANCE:-blogs}-backend"
 
       # let's encrypt (don't think these two work / are usable)
-      traefik.http.routers.lets-encrypt.rule: Host(`custom-domain.localhost`) && PathPrefix(`/.well-known/acme-challenge`)
-      traefik.http.routers.lets-encrypt.entrypoints: https
-      traefik.http.routers.lets-encrypt.tls: true
-      traefik.http.routers.lets-encrypt.service: hyvor-blogs-backend
+      - "traefik.http.routers.${COMPONENT_INSTANCE:-blogs}-lets-encrypt.rule=Host(`custom-domain.localhost`) && PathPrefix(`/.well-known/acme-challenge`)"
+      - "traefik.http.routers.${COMPONENT_INSTANCE:-blogs}-lets-encrypt.entrypoints=https"
+      - "traefik.http.routers.${COMPONENT_INSTANCE:-blogs}-lets-encrypt.tls=true"
+      - "traefik.http.routers.${COMPONENT_INSTANCE:-blogs}-lets-encrypt.service=hyvor-${COMPONENT_INSTANCE:-blogs}-backend"
 
       # custom domains (sent to container :443 without TLS termination)
-      traefik.tcp.routers.hyvor-blogs-custom-domain.rule: HostSNIRegexp(`^.+\.custom-domain\.localhost$`)
-      traefik.tcp.routers.hyvor-blogs-custom-domain.entrypoints: https
-      traefik.tcp.routers.hyvor-blogs-custom-domain.tls.passthrough: true
-      traefik.tcp.routers.hyvor-blogs-custom-domain.service: hyvor-blogs-backend
-      traefik.tcp.services.hyvor-blogs-backend.loadbalancer.server.port: 443
+      - "traefik.tcp.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-custom-domain.rule=HostSNIRegexp(`^.+\\.custom-domain\\.localhost$`)"
+      - "traefik.tcp.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-custom-domain.entrypoints=https"
+      - "traefik.tcp.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-custom-domain.tls.passthrough=true"
+      - "traefik.tcp.routers.hyvor-${COMPONENT_INSTANCE:-blogs}-custom-domain.service=hyvor-${COMPONENT_INSTANCE:-blogs}-backend"
+      - "traefik.tcp.services.hyvor-${COMPONENT_INSTANCE:-blogs}-backend.loadbalancer.server.port=443"
 
       # services
-      traefik.http.services.hyvor-blogs-backend.loadbalancer.server.port: 80
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-blogs}-backend.loadbalancer.server.port=80"
     networks:
       hyvor-network:
         aliases:
-          - blogs.hyvor.internal
+          - ${COMPONENT_INTERNAL_HOST:-blogs.hyvor.internal}
           - custom-domain.localhost
     profiles: [dev]
     healthcheck:
@@ -74,7 +78,7 @@ services:
       test: ls
 
   pebble:
-    container_name: hyvor-blogs-pebble
+    container_name: hyvor-${COMPONENT_INSTANCE:-blogs}-pebble
     image: ghcr.io/letsencrypt/pebble:latest
     command: -config /test/config/pebble-config.json
     ports:
