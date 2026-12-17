@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Entity\Enum\UserStatus;
 use App\Service\Limit;
 use App\Service\Post\Event\PostTagsChangedEvent;
@@ -17,7 +17,7 @@ use App\Tests\Factory\TagFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(TagService::class)]
 #[CoversClass(PostTagsChangedEvent::class)]

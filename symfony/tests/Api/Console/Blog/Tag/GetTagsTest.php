@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Tag;
 
-use App\Api\Console\Controller\TagController;
+use App\Api\Console\Controller\TagsController;
 use App\Api\Console\Object\TagObject;
 use App\Api\Console\Object\TagObjectFactory;
 use App\Api\Console\Object\TagVariantObject;
@@ -17,7 +17,7 @@ use App\Tests\Factory\TagVariantFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(TagController::class)]
+#[CoversClass(TagsController::class)]
 #[CoversClass(TagService::class)]
 #[CoversClass(TagObject::class)]
 #[CoversClass(TagObjectFactory::class)]

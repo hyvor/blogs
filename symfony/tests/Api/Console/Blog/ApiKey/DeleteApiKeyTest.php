@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\ApiKey;
 
-use App\Api\Console\Controller\ApiKeyController;
+use App\Api\Console\Controller\ApiKeysController;
 use App\Entity\ApiKey;
 use App\Entity\Enum\UserStatus;
 use App\Service\ApiKey\ApiKeyService;
@@ -11,7 +11,7 @@ use App\Tests\Factory\ApiKeyFactory;
 use App\Tests\Factory\BlogFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(ApiKeyController::class)]
+#[CoversClass(ApiKeysController::class)]
 #[CoversClass(ApiKeyService::class)]
 class DeleteApiKeyTest extends ApiTestCase
 {

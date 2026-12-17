@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Tag;
 
-use App\Api\Console\Controller\TagController;
+use App\Api\Console\Controller\TagsController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\TagVariant;
 use App\Service\Tag\Event\TagVariantDeletedEvent;
@@ -15,7 +15,7 @@ use App\Tests\Factory\TagVariantFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(TagController::class)]
+#[CoversClass(TagsController::class)]
 #[CoversClass(TagService::class)]
 #[CoversClass(TagVariantDeletedEvent::class)]
 class DeleteTagVariantTest extends ApiTestCase

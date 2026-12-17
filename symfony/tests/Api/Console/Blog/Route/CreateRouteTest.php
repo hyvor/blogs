@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Route;
 
-use App\Api\Console\Controller\RouteController;
+use App\Api\Console\Controller\RoutesController;
 use App\Api\Console\Object\RouteObject;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Route;
@@ -13,7 +13,7 @@ use App\Tests\Factory\BlogFactory;
 use App\Tests\Factory\RouteFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(RouteController::class)]
+#[CoversClass(RoutesController::class)]
 #[CoversClass(RouteObject::class)]
 #[CoversClass(RouteService::class)]
 #[CoversClass(RouteChangedEvent::class)]

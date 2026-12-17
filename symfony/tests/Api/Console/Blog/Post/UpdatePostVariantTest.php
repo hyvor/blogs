@@ -2,12 +2,13 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Entity\Enum\BlogHostingAt;
 use App\Entity\Enum\PostVariantStatus;
 use App\Entity\Enum\RedirectType;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Redirect;
+use App\Service\Post\Content\PostContentConverter;
 use App\Service\Post\Content\Validation\ProsemirrorJson;
 use App\Service\Post\Content\Validation\ProsemirrorJsonValidator;
 use App\Service\Post\Event\PostVariantUpdatedEvent;
@@ -22,17 +23,20 @@ use App\Tests\Factory\PostVariantFactory;
 use App\Tests\Factory\RouteFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Zenstruck\Foundry\Persistence\refresh;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(ProsemirrorJson::class)]
 #[CoversClass(ProsemirrorJsonValidator::class)]
 #[CoversClass(PostSuggestionContentChecker::class)]
 #[CoversClass(PostVariantUpdatedEvent::class)]
+#[CoversClass(PostContentConverter::class)]
 class UpdatePostVariantTest extends ApiTestCase
 {
+    private const string CONTENT_JSON = '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello "},{"type":"text","marks":[{"type":"strong"}],"text":"world"}]}]}';
 
     public function test_when_language_not_found(): void
     {
@@ -249,6 +253,189 @@ class UpdatePostVariantTest extends ApiTestCase
         ], user: $user);
 
         $this->assertResponseFailed(422, 'Content updated time should be after published time');
+    }
+
+    /**
+     * @return iterable<string, array{0: string|null, 1: string, 2: string}>
+     */
+    public static function contentFormatProvider(): iterable
+    {
+        yield 'default (markdown)' => [
+            null,
+            "# Title\n\nSome *text*",
+            '{"type":"doc","content":[{"type":"heading","attrs":{"level":1,"id":null,"suggestions":null},"content":[{"type":"text","text":"Title"}]},{"type":"paragraph","attrs":{"suggestions":null},"content":[{"type":"text","text":"Some "},{"type":"text","text":"text","marks":[{"type":"em"}]}]}]}',
+        ];
+        yield 'markdown' => [
+            'markdown',
+            "# Title\n\nSome *text*",
+            '{"type":"doc","content":[{"type":"heading","attrs":{"level":1,"id":null,"suggestions":null},"content":[{"type":"text","text":"Title"}]},{"type":"paragraph","attrs":{"suggestions":null},"content":[{"type":"text","text":"Some "},{"type":"text","text":"text","marks":[{"type":"em"}]}]}]}',
+        ];
+        yield 'html' => [
+            'html',
+            '<h1>Title</h1><p>Some <em>text</em></p>',
+            '{"type":"doc","content":[{"type":"heading","attrs":{"level":1,"id":"","suggestions":null},"content":[{"type":"text","text":"Title"}]},{"type":"paragraph","attrs":{"suggestions":null},"content":[{"type":"text","text":"Some "},{"type":"text","text":"text","marks":[{"type":"em"}]}]}]}',
+        ];
+        yield 'json' => [
+            'json',
+            '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"New"}]}]}',
+            '{"type":"doc","content":[{"type":"paragraph","attrs":{"suggestions":null},"content":[{"type":"text","text":"New"}]}]}',
+        ];
+    }
+
+    #[DataProvider('contentFormatProvider')]
+    public function test_updates_content_in_format(?string $format, string $content, string $expectedJson): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        $language = LanguageFactory::createOnePrimaryFor($blog);
+        $post = PostFactory::createOneFor($blog);
+        $variant = PostVariantFactory::createOneFor($post, [
+            'language' => $language,
+            'content_unsaved' => self::CONTENT_JSON,
+            'document_version' => 3,
+        ]);
+
+        $payload = [
+            'language_id' => $language->getId(),
+            'content' => $content,
+        ];
+        if ($format !== null) {
+            $payload['format'] = $format;
+        }
+
+        $this->consoleBlogApi('PATCH', $blog, "/post/{$post->getId()}/variant", $payload, user: $user);
+
+        $this->assertResponseIsSuccessful();
+        refresh($variant);
+        $this->assertSame($expectedJson, $variant->getContentUnsaved());
+        // a full replacement resets the collab document
+        $this->assertSame(0, $variant->getDocumentVersion());
+    }
+
+    public function test_updates_content_with_other_fields(): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        $language = LanguageFactory::createOnePrimaryFor($blog);
+        $post = PostFactory::createOneFor($blog);
+        $variant = PostVariantFactory::createOneFor($post, [
+            'language' => $language,
+            'content_unsaved' => self::CONTENT_JSON,
+            'title' => 'Old title',
+        ]);
+
+        $this->consoleBlogApi('PATCH', $blog, "/post/{$post->getId()}/variant", [
+            'language_id' => $language->getId(),
+            'content' => 'Updated',
+            'title' => 'New title',
+        ], user: $user);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('New title', $this->getJson()['title']);
+        refresh($variant);
+        $this->assertSame(
+            '{"type":"doc","content":[{"type":"paragraph","attrs":{"suggestions":null},"content":[{"type":"text","text":"Updated"}]}]}',
+            $variant->getContentUnsaved(),
+        );
+        $this->assertSame('New title', $variant->getTitle());
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function invalidContentProvider(): iterable
+    {
+        yield 'json: invalid node type' => ['json', '{"type":"nope"}'];
+        yield 'json: malformed' => ['json', '{"type":'];
+    }
+
+    #[DataProvider('invalidContentProvider')]
+    public function test_fails_on_invalid_content(string $format, string $content): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        $language = LanguageFactory::createOnePrimaryFor($blog);
+        $post = PostFactory::createOneFor($blog);
+        $variant = PostVariantFactory::createOneFor($post, [
+            'language' => $language,
+            'content_unsaved' => self::CONTENT_JSON,
+        ]);
+
+        $this->consoleBlogApi('PATCH', $blog, "/post/{$post->getId()}/variant", [
+            'language_id' => $language->getId(),
+            'format' => $format,
+            'content' => $content,
+        ], user: $user);
+
+        $this->assertResponseStatusCodeSame(422);
+        refresh($variant);
+        $this->assertSame(self::CONTENT_JSON, $variant->getContentUnsaved());
+    }
+
+    public function test_fails_on_invalid_format(): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        $language = LanguageFactory::createOnePrimaryFor($blog);
+        $post = PostFactory::createOneFor($blog);
+        PostVariantFactory::createOneFor($post, ['language' => $language]);
+
+        $this->consoleBlogApi('PATCH', $blog, "/post/{$post->getId()}/variant", [
+            'language_id' => $language->getId(),
+            'format' => 'docx',
+            'content' => 'x',
+        ], user: $user);
+
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    public function test_base_version_conflict_updates_nothing(): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        $language = LanguageFactory::createOnePrimaryFor($blog);
+        $post = PostFactory::createOneFor($blog);
+        $variant = PostVariantFactory::createOneFor($post, [
+            'language' => $language,
+            'content_unsaved' => self::CONTENT_JSON,
+            'document_version' => 3,
+            'title' => 'Old title',
+        ]);
+
+        $this->consoleBlogApi('PATCH', $blog, "/post/{$post->getId()}/variant", [
+            'language_id' => $language->getId(),
+            'content' => 'x',
+            'title' => 'Should not apply',
+            'base_version' => 2,
+        ], user: $user);
+
+        $this->assertResponseStatusCodeSame(409);
+        $this->assertSame('version_mismatch', $this->getJson()['message']);
+        refresh($variant);
+        $this->assertSame(self::CONTENT_JSON, $variant->getContentUnsaved());
+        $this->assertSame('Old title', $variant->getTitle());
+        $this->assertSame(3, $variant->getDocumentVersion());
+    }
+
+    public function test_base_version_match_updates_content(): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        $language = LanguageFactory::createOnePrimaryFor($blog);
+        $post = PostFactory::createOneFor($blog);
+        $variant = PostVariantFactory::createOneFor($post, [
+            'language' => $language,
+            'content_unsaved' => self::CONTENT_JSON,
+            'document_version' => 3,
+        ]);
+
+        $this->consoleBlogApi('PATCH', $blog, "/post/{$post->getId()}/variant", [
+            'language_id' => $language->getId(),
+            'content' => 'matched',
+            'base_version' => 3,
+        ], user: $user);
+
+        $this->assertResponseIsSuccessful();
+        refresh($variant);
+        $this->assertSame(
+            '{"type":"doc","content":[{"type":"paragraph","attrs":{"suggestions":null},"content":[{"type":"text","text":"matched"}]}]}',
+            $variant->getContentUnsaved(),
+        );
+        $this->assertSame(0, $variant->getDocumentVersion());
     }
 
 }

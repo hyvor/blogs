@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Entity\Enum\UserStatus;
 use App\Service\Limit;
 use App\Service\Post\Event\PostAuthorsChangedEvent;
@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 use function Zenstruck\Foundry\Persistence\refresh;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(UserService::class)]
 #[CoversClass(PostAuthorsChangedEvent::class)]

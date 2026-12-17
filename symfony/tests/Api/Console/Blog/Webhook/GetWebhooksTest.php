@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Webhook;
 
-use App\Api\Console\Controller\WebhookController;
+use App\Api\Console\Controller\WebhooksController;
 use App\Api\Console\Object\WebhookObject;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Enum\WebhookEvent;
@@ -13,7 +13,7 @@ use App\Tests\Factory\WebhookFactory;
 use Hyvor\Internal\Auth\AuthFake;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(WebhookController::class)]
+#[CoversClass(WebhooksController::class)]
 #[CoversClass(WebhookObject::class)]
 #[CoversClass(WebhookService::class)]
 class GetWebhooksTest extends ApiTestCase

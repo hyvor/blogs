@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Api\Console\Object\PostList\PostListObject;
 use App\Api\Console\Object\PostList\PostListObjectFactory;
 use App\Api\Console\Object\PostVariantSummaryObject;
@@ -18,7 +18,7 @@ use App\Tests\Factory\TagFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(PostListObject::class)]
 #[CoversClass(PostListObjectFactory::class)]
@@ -214,6 +214,37 @@ class GetPostsTest extends ApiTestCase
         $this->assertCount(1, $json);
         $this->assertIsArray($json[0]);
         $this->assertEquals($post1->getId(), $json[0]['id']);
+    }
+
+    public function test_searches_posts_with_trailing_space(): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        LanguageFactory::createOnePrimaryFor($blog);
+
+        $post1 = PostFactory::createOneForWithVariants($blog, variantAttributes: ['title' => 'Famous Post']);
+        PostFactory::createOneForWithVariants($blog, variantAttributes: ['title' => 'Second Post']);
+
+        $this->consoleBlogApi('GET', $blog, '/posts?search=' . urlencode('famous '), user: $user);
+
+        $this->assertResponseIsSuccessful();
+        $json = $this->getJson();
+        $this->assertCount(1, $json);
+        $this->assertIsArray($json[0]);
+        $this->assertEquals($post1->getId(), $json[0]['id']);
+    }
+
+    public function test_search_with_only_spaces_returns_all_posts(): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser();
+        LanguageFactory::createOnePrimaryFor($blog);
+
+        PostFactory::createOneForWithVariants($blog, variantAttributes: ['title' => 'First Post']);
+        PostFactory::createOneForWithVariants($blog, variantAttributes: ['title' => 'Second Post']);
+
+        $this->consoleBlogApi('GET', $blog, '/posts?search=' . urlencode('   '), user: $user);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(2, $this->getJson());
     }
 
     public function test_searches_with_language(): void

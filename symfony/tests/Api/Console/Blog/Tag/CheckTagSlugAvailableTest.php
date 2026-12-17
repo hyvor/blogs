@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Tag;
 
-use App\Api\Console\Controller\TagController;
+use App\Api\Console\Controller\TagsController;
 use App\Entity\Enum\UserStatus;
 use App\Service\Tag\TagService;
 use App\Tests\Case\ApiTestCase;
@@ -11,7 +11,7 @@ use App\Tests\Factory\TagFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(TagController::class)]
+#[CoversClass(TagsController::class)]
 #[CoversClass(TagService::class)]
 class CheckTagSlugAvailableTest extends ApiTestCase
 {

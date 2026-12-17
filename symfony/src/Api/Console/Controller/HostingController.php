@@ -47,7 +47,7 @@ class HostingController extends AbstractController
 
     #[Route('/hosting', methods: 'GET')]
     #[ScopeRequired(Scope::BLOG_READ)]
-    public function getHostingInfo(): JsonResponse
+    public function get(): JsonResponse
     {
         $blog = $this->authorizationListener->getBlog();
         return new JsonResponse($this->getHostingInfoData($blog));
@@ -55,7 +55,7 @@ class HostingController extends AbstractController
 
     #[Route('/hosting/history', methods: 'GET')]
     #[ScopeRequired(Scope::BLOG_READ)]
-    public function getHostingHistory(
+    public function listHistory(
         #[MapQueryString] GetHostingHistoryInput $input = new GetHostingHistoryInput(),
     ): JsonResponse {
         $blog = $this->authorizationListener->getBlog();
@@ -91,7 +91,7 @@ class HostingController extends AbstractController
 
     #[Route('/hosting', methods: 'POST')]
     #[ScopeRequired(Scope::BLOG_WRITE)]
-    public function changeHostingAt(
+    public function update(
         #[MapRequestPayload] UpdateHostingInput $input
     ): JsonResponse {
         $blog = $this->authorizationListener->getBlog();

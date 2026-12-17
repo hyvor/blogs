@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Navigation;
 
-use App\Api\Console\Controller\NavigationController;
+use App\Api\Console\Controller\NavigationsController;
 use App\Api\Console\Object\NavigationObject;
 use App\Entity\Enum\NavigationType;
 use App\Entity\Enum\UserStatus;
@@ -15,7 +15,7 @@ use App\Tests\Factory\LanguageFactory;
 use App\Tests\Factory\NavigationFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(NavigationController::class)]
+#[CoversClass(NavigationsController::class)]
 #[CoversClass(NavigationObject::class)]
 #[CoversClass(NavigationService::class)]
 #[CoversClass(NavigationChangedEvent::class)]

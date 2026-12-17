@@ -8,6 +8,8 @@ use App\Api\Console\Authorization\ScopeRequired;
 use App\Api\Console\Object\ExportObject;
 use App\Entity\Enum\ExportFormat;
 use App\Service\Export\ExportService;
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,7 +24,7 @@ class ExportController
 
     #[Route('/data/exports', methods: ['GET'])]
     #[ScopeRequired(Scope::EXPORT_MANAGE)]
-    public function getExports(): JsonResponse
+    public function list(): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();
 
@@ -36,7 +38,7 @@ class ExportController
 
     #[Route('/data/export', methods: ['POST'])]
     #[ScopeRequired(Scope::EXPORT_MANAGE)]
-    public function export(): JsonResponse
+    public function create(): JsonResponse
     {
         $blog = $this->blogAuthListener->getBlog();
 

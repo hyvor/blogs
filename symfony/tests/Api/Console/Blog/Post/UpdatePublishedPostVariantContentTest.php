@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Entity\Enum\PostVariantStatus;
 use App\Service\Post\PostService;
 use App\Service\Post\Suggestion\PostSuggestionContentChecker;
@@ -16,7 +16,7 @@ use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostService::class)]
 #[CoversClass(PostSuggestionContentChecker::class)]
 class UpdatePublishedPostVariantContentTest extends ApiTestCase

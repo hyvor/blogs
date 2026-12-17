@@ -273,7 +273,7 @@ class PostService
             $params['end'] = date('Y-m-d H:i:s', $endTimestamp);
         }
 
-        if ($search !== null && $search !== '') {
+        if ($search !== null && trim($search) !== '') {
             $searchQuery = $this->fullTextSearchService->getSearchQuery($search);
             $where .= " AND pv.calculated_ts @@ to_tsquery(pv.ts_language, :search)";
             $params['search'] = $searchQuery;
@@ -466,10 +466,10 @@ class PostService
 
     public function deletePost(Post $post): void
     {
+        $this->ed->dispatch(new PostDeletedEvent($post));
+
         $this->em->remove($post);
         $this->em->flush();
-
-        $this->ed->dispatch(new PostDeletedEvent($post));
     }
 
     /**
@@ -647,8 +647,7 @@ class PostService
         Blog $blog,
         PostVariant $variant,
         ?\DateTimeImmutable $publishedAt = null
-    ): PostVariant
-    {
+    ): PostVariant {
         $status = $publishedAt ? PostVariantStatus::SCHEDULED : PostVariantStatus::PUBLISHED;
 
         if ($variant->getSlug() === null) {

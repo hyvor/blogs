@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\User;
 
-use App\Api\Console\Controller\UserController;
+use App\Api\Console\Controller\UsersController;
 use App\Service\User\Event\UserVariantCreatedEvent;
 use App\Service\User\UserService;
 use App\Tests\Case\ApiTestCase;
@@ -11,7 +11,7 @@ use App\Tests\Factory\LanguageFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(UserController::class)]
+#[CoversClass(UsersController::class)]
 #[CoversClass(UserService::class)]
 #[CoversClass(UserVariantCreatedEvent::class)]
 class CreateUserVariantTest extends ApiTestCase

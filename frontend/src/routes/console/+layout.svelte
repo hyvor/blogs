@@ -7,7 +7,10 @@
 		authUserStore,
 		blogListStore,
 		blogSelectorOpenStore,
-		resolvedLicenseStore
+		resolvedLicenseStore,
+		hasPaymentMethodStore,
+		orgUsageStore,
+		type OrgUsage
 	} from './lib/stores';
 	import {
 		ConsoleLoader,
@@ -38,7 +41,9 @@
 	interface InitResponse {
 		user: CloudContextUser;
 		organization: CloudContextOrganization;
+		has_payment_method: boolean | null;
 		resolved_license: ResolvedLicense | null;
+		usage: OrgUsage | null;
 		blogs: BlogList[];
 		temp_unique_id?: string;
 		config: Config;
@@ -81,7 +86,9 @@
 
 				authUserStore.set(res.user);
 				authOrganizationStore.set(res.organization);
+				hasPaymentMethodStore.set(res.has_payment_method);
 				resolvedLicenseStore.set(res.resolved_license);
+				orgUsageStore.set(res.usage);
 				blogListStore.set(res.blogs);
 
 				if (res.preloaded.blog) {

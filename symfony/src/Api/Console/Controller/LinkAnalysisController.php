@@ -41,7 +41,7 @@ class LinkAnalysisController
 
     #[Route('/link-analysis/check-urls', methods: ['POST'])]
     #[ScopeRequired(Scope::LINK_ANALYSIS_MANAGE)]
-    public function checkPostVariantLinks(
+    public function checkUrls(
         #[MapRequestPayload] CheckPostVariantLinksInput $input,
     ): JsonResponse {
         $blog = $this->blogAuthListener->getBlog();
@@ -92,7 +92,7 @@ class LinkAnalysisController
 
     #[Route('/link-analysis/links', methods: ['GET'])]
     #[ScopeRequired(Scope::LINK_ANALYSIS_MANAGE)]
-    public function getLinks(
+    public function listLinks(
         #[MapQueryString] GetLinksInput $input = new GetLinksInput(),
     ): JsonResponse {
         $blog = $this->blogAuthListener->getBlog();
@@ -113,7 +113,7 @@ class LinkAnalysisController
 
     #[Route('/link-analysis/checks', methods: ['GET'])]
     #[ScopeRequired(Scope::LINK_ANALYSIS_MANAGE)]
-    public function getChecks(
+    public function listChecks(
         #[MapQueryString] GetChecksInput $input = new GetChecksInput(),
     ): JsonResponse {
         $blog = $this->blogAuthListener->getBlog();

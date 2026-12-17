@@ -38,15 +38,15 @@ All Hyvor Blogs plans include a <span class="info"><Tooltip text="This complimen
 		<div>10k credits/month</div>
 	</TableRow>
 	<TableRow>
-		<div>Starter</div>
+		<div>Pro</div>
 		<div>25k credits/month</div>
 	</TableRow>
 	<TableRow>
-		<div>Growth</div>
+		<div>Team</div>
 		<div>100k credits/month</div>
 	</TableRow>
 	<TableRow>
-		<div>Premium</div>
+		<div>Business</div>
 		<div>250k credits/month</div>
 	</TableRow>
 </Table>
@@ -65,7 +65,7 @@ Disconnecting removes the website from Hyvor Talk entirely, along with all its c
 
 Once connected, Hyvor Blogs automatically adds the Hyvor Talk embed code to your blog's [`_comments` variable](/docs/themes-templates#placeholders), which themes typically render below the post content.
 
-You can customize the embed code at **Settings &rarr; Integrations &rarr; Hyvor Talk** - for example, to change comment sorting or other [embed options](https://hyvor.com/talk/docs/embed). You can reset it back to the default at any time.
+You can customize the embed code at **Settings &rarr; Integrations &rarr; Hyvor Talk** - for example, to change comment sorting or other [embed options](https://hyvor.com/talk/docs/comments). You can reset it back to the default at any time.
 
 <h2 id="access">Access Mapping</h2>
 

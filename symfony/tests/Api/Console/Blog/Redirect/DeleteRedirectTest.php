@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Redirect;
 
-use App\Api\Console\Controller\RedirectController;
+use App\Api\Console\Controller\RedirectsController;
 use App\Entity\Enum\UserStatus;
 use App\Entity\Redirect;
 use App\Service\Redirect\Event\RedirectChangedEvent;
@@ -12,7 +12,7 @@ use App\Tests\Factory\BlogFactory;
 use App\Tests\Factory\RedirectFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(RedirectController::class)]
+#[CoversClass(RedirectsController::class)]
 #[CoversClass(RedirectService::class)]
 #[CoversClass(RedirectChangedEvent::class)]
 class DeleteRedirectTest extends ApiTestCase
