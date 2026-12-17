@@ -181,7 +181,7 @@ class PostsController
         $blog = $this->blogAuthListener->getBlog();
         $data = [];
 
-        if ($input->hasProperty('is_featured')) {
+        if ($input->hasProperty('is_featured') && $input->is_featured !== null) {
             $data['is_featured'] = $input->is_featured;
         }
         if ($input->hasProperty('canonical_url')) {
@@ -350,7 +350,7 @@ class PostsController
             $data['description'] = $input->description;
         }
 
-        if ($input->seo_primary_keyword !== false) {
+        if ($input->hasProperty('seo_primary_keyword')) {
             $data['seo_primary_keyword'] = $input->seo_primary_keyword;
         }
 
@@ -362,7 +362,7 @@ class PostsController
             $data['seo_score'] = $input->seo_score;
         }
 
-        if ($input->published_at !== false) {
+        if ($input->hasProperty('published_at')) {
             if ($variant->getStatus() === PostVariantStatus::DRAFT) {
                 throw new UnprocessableEntityHttpException('Cannot set published_at for unpublished post');
             }
@@ -370,7 +370,7 @@ class PostsController
             $data['published_at'] = \DateTimeImmutable::createFromFormat('U', (string)$input->published_at) ?: null;
         }
 
-        if ($input->content_updated_at !== false) {
+        if ($input->hasProperty('content_updated_at')) {
             if ($variant->getStatus() === PostVariantStatus::DRAFT) {
                 throw new UnprocessableEntityHttpException('Cannot set content_updated_at for unpublished post');
             }

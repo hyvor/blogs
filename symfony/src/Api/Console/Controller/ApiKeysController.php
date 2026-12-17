@@ -48,7 +48,7 @@ class ApiKeysController extends AbstractController
     #[Route('/api-key', methods: ['POST'])]
     #[ScopeRequired(Scope::API_KEYS_WRITE)]
     #[OA\Post(
-        description: 'Creates a new API key with the given scopes. The key value is only returned in this response.',
+        description: 'Creates a new API key. `console` keys are granted all Console API scopes; `delivery` keys are for the Delivery API.',
         summary: 'Create an API key',
     )]
     #[OA\Response(

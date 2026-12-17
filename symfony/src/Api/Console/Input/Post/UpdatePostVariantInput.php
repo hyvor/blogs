@@ -3,22 +3,23 @@
 namespace App\Api\Console\Input\Post;
 
 use App\Service\Post\Content\PostContentFormat;
+use Hyvor\Internal\Util\Dto\HasOptionalProperties;
+use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class UpdatePostVariantInput
 {
+    use HasOptionalProperties;
+
     #[Assert\NotNull]
     public int $language_id;
 
-    /** Replaces the whole draft content, parsed according to `format` */
+    #[OA\Property(description: 'Replaces the whole draft content (does not publish it), parsed according to `format`')]
     public ?string $content = null;
 
     public PostContentFormat $format = PostContentFormat::MARKDOWN;
 
-    /**
-     * `version` from GET /post/{id}/variant. If set and the document has changed since,
-     * the request fails with 409 and nothing is updated. If null, `content` overwrites the document.
-     */
+    #[OA\Property(description: '`document.version` from GET /post/{id}/variant. If set and the document has changed since, the request fails with 409 and nothing is updated. If null, `content` overwrites the document.')]
     #[Assert\PositiveOrZero]
     public ?int $base_version = null;
 
@@ -32,7 +33,8 @@ class UpdatePostVariantInput
     public ?string $description = null;
 
     #[Assert\Length(max: 255)]
-    public null|string|false $seo_primary_keyword = false;
+    #[OA\Property(description: 'Set to null to clear')]
+    public ?string $seo_primary_keyword;
 
     /** @var list<string>|null */
     #[Assert\All([new Assert\Length(max: 255)])]
@@ -40,9 +42,11 @@ class UpdatePostVariantInput
 
     public bool $redirect_on_slug_change = false;
 
-    public null|int|false $content_updated_at = false;
+    #[OA\Property(description: 'Unix timestamp. Only for published or scheduled variants. Set to null to clear')]
+    public ?int $content_updated_at;
 
-    public null|int|false $published_at = false;
+    #[OA\Property(description: 'Unix timestamp. Only for published or scheduled variants')]
+    public ?int $published_at;
 
     #[Assert\Range(min: 0, max: 100)]
     public ?int $seo_score = null;

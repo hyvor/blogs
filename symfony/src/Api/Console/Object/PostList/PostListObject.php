@@ -10,6 +10,7 @@ use App\Entity\TagVariant;
 use App\Entity\User;
 use App\Entity\UserVariant;
 use App\Service\Route\PermalinkService;
+use OpenApi\Attributes as OA;
 
 class PostListObject
 {
@@ -24,6 +25,7 @@ class PostListObject
     public ?string $url;
     public ?string $title;
     /** @var array<string, mixed> */
+    #[OA\Property(description: 'Cached link check results of the variant content: URL => HTTP status code', type: 'object', additionalProperties: new OA\AdditionalProperties(type: 'integer'))]
     public array $link_analysis;
 
     /** @var list<PostVariantSummaryObject> */
@@ -32,11 +34,13 @@ class PostListObject
     /**
      * @var list<array{name: string, is_private: bool}>
      */
+    #[OA\Property(description: 'Tags of the post, with names in the primary language', type: 'array', items: new OA\Items(required: ['name', 'is_private'], properties: [new OA\Property(property: 'name', type: 'string'), new OA\Property(property: 'is_private', type: 'boolean')]))]
     public array $tags;
 
     /**
      * @var list<array{name: string, picture_url: ?string}>
      */
+    #[OA\Property(description: 'Authors of the post, with names in the primary language', type: 'array', items: new OA\Items(required: ['name', 'picture_url'], properties: [new OA\Property(property: 'name', type: 'string'), new OA\Property(property: 'picture_url', type: 'string', nullable: true)]))]
     public array $authors;
 
     public function __construct(
