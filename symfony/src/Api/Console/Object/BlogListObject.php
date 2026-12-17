@@ -3,11 +3,15 @@
 namespace App\Api\Console\Object;
 
 use App\Entity\Enum\BlogType;
+use App\Entity\Enum\UserRole;
 use App\Entity\User;
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OA;
 
 class BlogListObject
 {
     public int $id;
+    #[OA\Property(ref: new Model(type: UserRole::class))]
     public string $role;
     public bool $is_blocked;
     public string $name;

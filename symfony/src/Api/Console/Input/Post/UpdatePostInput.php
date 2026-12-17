@@ -10,7 +10,7 @@ class UpdatePostInput
 
     use HasOptionalProperties;
 
-    public bool $is_featured;
+    public ?bool $is_featured;
 
     #[Assert\Length(max: 255)]
     public ?string $canonical_url;

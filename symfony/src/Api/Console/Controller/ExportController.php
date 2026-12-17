@@ -8,8 +8,6 @@ use App\Api\Console\Authorization\ScopeRequired;
 use App\Api\Console\Object\ExportObject;
 use App\Entity\Enum\ExportFormat;
 use App\Service\Export\ExportService;
-use Nelmio\ApiDocBundle\Attribute\Model;
-use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
