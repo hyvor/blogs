@@ -2,15 +2,19 @@
 
 namespace App\Api\Console\Object;
 
+use App\Entity\Enum\PostVariantStatus;
 use App\Entity\Post;
 use App\Entity\PostVariant;
 use App\Service\Route\PermalinkService;
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OA;
 
 class PostVariantObject
 {
     public int $id;
     public int $language_id;
     public ?string $slug;
+    #[OA\Property(ref: new Model(type: PostVariantStatus::class))]
     public string $status;
     public string $url;
     public ?string $content;
@@ -22,6 +26,7 @@ class PostVariantObject
     /** @var list<string> */
     public array $seo_secondary_keywords;
     /** @var array<string, mixed> */
+    #[OA\Property(description: 'Cached link check results of the variant content: URL => HTTP status code', type: 'object', additionalProperties: new OA\AdditionalProperties(type: 'integer'))]
     public array $link_analysis;
     public ?int $seo_score;
 

@@ -1,8 +1,8 @@
 ###################################################
 # Alias for deppendencies
 FROM node:26-alpine AS node
-FROM composer:2.8.4 AS composer
-FROM dunglas/frankenphp:1.13.1-php8.4 AS frankenphp
+FROM composer:2.11.4 AS composer
+FROM dunglas/frankenphp:1.14.1-php8.5 AS frankenphp
 
 ###################################################
 ################  FRONTEND STAGES  ################

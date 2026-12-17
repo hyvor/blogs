@@ -154,7 +154,7 @@ class MediaController
     #[Route('/media/{id}', methods: ['PATCH'])]
     #[ScopeRequired(Scope::MEDIA_MANAGE)]
     #[OA\Patch(
-        description: 'Updates the details of a media file, such as its name.',
+        description: 'Renames a media file.',
         summary: 'Update media',
     )]
     #[OA\Response(

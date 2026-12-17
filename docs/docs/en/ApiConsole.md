@@ -14,6 +14,8 @@ Console API allows you to do administrative tasks of a blog. This is the same AP
 - Similarly to our [Data API](/docs/api-data), the Console API always return an object or an array of objects, in JSON format
 - Request params can be set as JSON (recommended) or as usual request params (in query or HTTP body)
 - In this documentation, objects, request params, and responses are written as <a href="https://www.typescriptlang.org/" rel="nofollow">Typescript</a> interfaces in order to make type declarations concise.
+- Each endpoint requires a scope (e.g. `posts.write`). Console API keys are granted all scopes. A request with a key missing the required scope fails with `403`.
+- Validation errors and invalid requests fail with `422`, and missing resources with `404`. The error response contains a `message`.
 
 <!-- <h2 id="authenticating-user">Authenticating User</h2>
 
@@ -56,19 +58,86 @@ Objects:
 
 <h4 id="get-blog">Get blog data</h4>
 
+Returns the blog, along with post counts, a preview of users, tags (first 15 each), all languages, integrations, and the scopes of the API key.
+
 `GET /blog`
 
 ```ts
 type Request = {};
-type Response = Blog;
+type Response = {
+	blog: Blog;
+	counts: {
+		posts: {
+			published: number;
+			draft: number;
+			scheduled: number;
+			featured: number;
+		};
+	};
+	users: User[];
+	tags: Tag[];
+	languages: Language[];
+	integrations: {
+		hyvor_talk: { website_id: number } | null;
+		hyvor_post: { newsletter_id: number } | null;
+	};
+	scopes: string[];
+};
 ```
 
 <h4 id="update-blog">Update blog data</h4>
 
+Only the provided fields are updated. `null` values are ignored.
+
 `PATCH /blog`
 
 ```ts
-type Request = Partial<Blog>; // except id and variants
+type Request = {
+	subdomain?: string;
+	hosting_redirect_subdomain?: boolean;
+
+	embeddable?: boolean;
+	embedding_domains?: string;
+
+	logo_url?: string;
+	icon_url?: string;
+	cover_url?: string;
+
+	social_facebook?: string;
+	social_twitter?: string;
+	social_linkedin?: string;
+	social_youtube?: string;
+	social_tiktok?: string;
+	social_instagram?: string;
+	social_github?: string;
+
+	code_head?: string;
+	code_foot?: string;
+
+	seo_indexing?: boolean;
+	seo_robots_txt?: string;
+	seo_external_links_follow?: 'follow' | 'nofollow';
+	seo_rich_schema?: boolean;
+
+	comments_code?: string;
+	newsletter_code?: string;
+
+	color_modes?: 'light' | 'dark' | 'both';
+	color_mode_default?: 'light' | 'dark' | 'os';
+
+	syntax_on?: boolean;
+	syntax_line_numbers?: boolean;
+	syntax_theme?: string;
+
+	heading_anchors?: boolean;
+
+	link_analysis_enabled?: boolean;
+	link_analysis_email_report?: 'never' | 'broken' | 'always';
+
+	ai_model?: string;
+	ai_translation_enabled?: boolean;
+	ai_agent?: boolean;
+};
 type Response = Blog;
 ```
 
@@ -90,8 +159,8 @@ type Response = BlogVariant;
 ```ts
 type Request = {
 	language_id: number;
-	name?: string;
-	description?: string;
+	name?: string | null;
+	description?: string | null;
 };
 type Response = BlogVariant;
 ```
@@ -103,13 +172,15 @@ Endpoints:
 - `GET /posts` - Get posts
 - `GET /pages` - Get pages
 - `POST /post` - Create a post/page
-- `GET /post/{id}` - Get a post/page
 - `PATCH /post/{id}` - Update a post/page
 - `DELETE /post/{id}` - Delete a post/page
+- `POST /post/{id}/clone` - Clone a post/page
+- `GET /post/{id}/slug-available` - Check slug availability
 - `POST /post/{id}/variant` - Create a post variant
 - `GET /post/{id}/variant` - Get a post variant with its content as markdown, HTML, or JSON
 - `PATCH /post/{id}/variant` - Update a post variant (and its content)
 - `POST /post/{id}/variant/publish` - Publish a post variant
+- `POST /post/{id}/variant/update-content` - Update the published content of a post variant
 - `POST /post/{id}/variant/unpublish` - Unpublish a post variant
 - `DELETE /post/{id}/variant` - Delete a post variant
 - `PATCH /post/{id}/tags` - Update post tags
@@ -119,11 +190,12 @@ Objects:
 
 - [Post](/docs/api-console#post-object)
 - [PostVariant](/docs/api-console#post-variant-object)
+- [PostVariantSummary](/docs/api-console#post-variant-summary-object)
 - [PostListItem](/docs/api-console#post-list-item-object)
 
 <h4 id="get-posts">Get posts</h4>
 
-Get posts with filtering. The filter parameters are similar to the ones in the Console. Returns a lightweight [PostListItem](/docs/api-console#post-list-item-object) per post, rather than the full [Post](/docs/api-console#post-object) object - fetch `GET /post/{id}` for the full post.
+Get posts (not pages) with filtering. The filter parameters are similar to the ones in the Console. Returns a lightweight [PostListItem](/docs/api-console#post-list-item-object) per post, rather than the full [Post](/docs/api-console#post-object) object.
 
 `GET /posts`
 
@@ -137,14 +209,14 @@ type Request = {
 	search?: string;
 	language_id?: number; // defaults to the blog's primary language
 	limit?: number; // default 50, max 100
-	offset?: number;
+	offset?: number; // default 0
 };
 type Response = PostListItem[];
 ```
 
 <h4 id="get-pages">Get pages</h4>
 
-Same lightweight [PostListItem](/docs/api-console#post-list-item-object) shape as `GET /posts`.
+Returns all pages, in the same lightweight [PostListItem](/docs/api-console#post-list-item-object) shape as `GET /posts`.
 
 `GET /pages`
 
@@ -155,49 +227,68 @@ type Response = PostListItem[];
 
 <h4 id="create-post">Create a post/page</h4>
 
-Create an empty draft post. A post variant will be created from the primary language of the blog.
+Create an empty draft post. A post variant will be created for the primary language of the blog.
 
 `POST /post`
 
 ```ts
 type Request = {
-	is_page?: boolean; // default to false
+	is_page?: boolean; // default false
 };
 type Response = Post;
 ```
 
-<h4 id="get-post">Get a post/page</h4>
-
-`GET /post/{id}`
-
-```ts
-type Request = {};
-type Response = Post;
-```
-
 <h4 id="update-post">Update a post/page</h4>
+
+Updates the settings of a post that are shared across all languages. Only the provided fields are updated. Use [Update a post variant](/docs/api-console#update-post-variant) for language-specific fields such as `title`, `slug`, and `published_at`.
 
 `PATCH /post/{id}`
 
 ```ts
 type Request = {
 	is_featured?: boolean;
-	featured_image_url?: string | null;
-	canonical_url?: string | null;
+	featured_image_url?: string | null; // max 255 chars
+	canonical_url?: string | null; // max 255 chars
 	code_head?: string | null;
 	code_foot?: string | null;
-	published_at?: number | null; // unix timestamp
 };
 type Response = Post;
 ```
 
 <h4 id="delete-post">Delete a post/page</h4>
 
+Permanently deletes the post and all of its variants.
+
 `DELETE /post/{id}`
 
 ```ts
 type Request = {};
 type Response = {};
+```
+
+<h4 id="clone-post">Clone a post/page</h4>
+
+Creates a draft copy of the post with all of its variants. Titles are prefixed with `[Copy]`.
+
+`POST /post/{id}/clone`
+
+```ts
+type Request = {};
+type Response = Post;
+```
+
+<h4 id="check-post-slug">Check slug availability</h4>
+
+`GET /post/{id}/slug-available`
+
+```ts
+type Request = {
+	language_id: number;
+	slug: string;
+};
+type Response = {
+	available: boolean;
+};
 ```
 
 <h4 id="create-post-variant">Create a post variant</h4>
@@ -230,11 +321,13 @@ type Response = {
 };
 ```
 
-- `document.content` is the current working content (the draft, which may be ahead of what is published) in the requested format. 
-- format `json` returns the raw ProseMirror JSON. 
+- `document.content` is the current working content (the draft, which may be ahead of what is published) in the requested format.
+- format `json` returns the raw ProseMirror JSON.
 - Pass `document.version` as `base_version` when updating (PATCH /post/{id}/variant) to avoid overwriting concurrent edits.
 
 <h4 id="update-post-variant">Update a post variant</h4>
+
+Only the provided fields are updated. `slug`, `title`, `description`, `seo_secondary_keywords`, and `seo_score` are ignored when `null`.
 
 `PATCH /post/{id}/variant`
 
@@ -242,16 +335,25 @@ type Response = {
 type Request = {
 	language_id: number;
 	slug?: string; // max 255 chars
-	title?: string | null; // max 255 chars
-	description?: string | null; // max 350 chars
+	title?: string; // max 255 chars
+	description?: string; // max 350 chars
 	content?: string; // replaces the whole draft content
 	format?: 'markdown' | 'html' | 'json'; // format of `content`. default: markdown
 	base_version?: number | null; // `document.version` from GET /post/{id}/variant
+
+	seo_primary_keyword?: string | null; // max 255 chars
+	seo_secondary_keywords?: string[];
+	seo_score?: number; // 0-100
+
+	// only for published or scheduled variants
+	published_at?: number | null; // unix timestamp
+	content_updated_at?: number | null; // unix timestamp, must be after published_at
+	redirect_on_slug_change?: boolean; // default false. Creates a redirect from the old URL when changing the slug
 };
 type Response = PostVariant;
 ```
 
-`content` replaces the whole draft document. It does not publish it - use [Publish](/docs/api-console#publish-post-variant) afterwards.
+`content` replaces the whole draft document. It does not publish it - use [Publish](/docs/api-console#publish-post-variant) (for drafts) or [Update published content](/docs/api-console#update-published-post-variant-content) (for published variants) afterwards.
 
 - `format` can be `markdown`, `html` (sanitized), or `json` ([ProseMirror JSON](/docs/api-console#get-prosemirror-json)). Unparseable content returns `422`.
 - If `base_version` is set and the document has changed since that version, the request fails with `409` (`message: "version_mismatch"`). Fetch the variant again and retry.
@@ -262,12 +364,28 @@ type Response = PostVariant;
 
 ```ts
 type Request = {
-	language_id: number;
+	post_variant_id: number; // `id` of the PostVariant
+	publish_at?: number | null; // unix timestamp to schedule. null = publish now
 };
 type Response = PostVariant;
 ```
 
-Publishes a post variant. If the variant does not have a slug, one is automatically generated from the title. If the post does not have a `published_at` time, it is set to now. Requires `posts.publish.own` scope.
+Publishes a draft post variant, or schedules it if `publish_at` is set. The variant's `published_at` is set to `publish_at`, or now. If the variant does not have a slug, one is automatically generated from the title. Fails with `422` if the variant is not a draft, has no content, or has unresolved suggestions.
+
+Requires the `posts.publish.own` scope, and also `posts.publish.all` if the API key/user is not an author of the post.
+
+<h4 id="update-published-post-variant-content">Update the published content of a post variant</h4>
+
+`POST /post/{id}/variant/update-content`
+
+```ts
+type Request = {
+	post_variant_id: number;
+};
+type Response = PostVariant;
+```
+
+Copies the current draft content of a published or scheduled variant to its live content. Same scope requirements as [Publish](/docs/api-console#publish-post-variant).
 
 <h4 id="unpublish-post-variant">Unpublish a post variant</h4>
 
@@ -275,14 +393,16 @@ Publishes a post variant. If the variant does not have a slug, one is automatica
 
 ```ts
 type Request = {
-	language_id: number;
+	post_variant_id: number;
 };
 type Response = PostVariant;
 ```
 
-Sets the variant status back to `draft`. Works on both published and scheduled variants. Requires `posts.publish.own` scope.
+Sets the variant status back to `draft`. Works on both published and scheduled variants. Same scope requirements as [Publish](/docs/api-console#publish-post-variant).
 
 <h4 id="delete-post-variant">Delete a post variant</h4>
+
+The primary language variant cannot be deleted. Delete the post instead.
 
 `DELETE /post/{id}/variant`
 
@@ -295,6 +415,8 @@ type Response = {};
 
 <h4 id="update-post-tags">Update post tags</h4>
 
+Replaces the tags of the post.
+
 `PATCH /post/{id}/tags`
 
 ```ts
@@ -305,6 +427,8 @@ type Response = {};
 ```
 
 <h4 id="update-post-authors">Update post authors</h4>
+
+Replaces the authors of the post.
 
 `PATCH /post/{id}/authors`
 
@@ -323,6 +447,7 @@ Endpoints:
 - `POST /tag` - Create a tag
 - `PATCH /tag/{id}` - Update a tag
 - `DELETE /tag/{id}` - Delete a tag
+- `GET /tag/{id}/slug-available` - Check slug availability
 - `POST /tag/{id}/variant` - Create a tag variant
 - `PATCH /tag/{id}/variant` - Update a tag variant
 - `DELETE /tag/{id}/variant` - Delete a tag variant
@@ -341,7 +466,7 @@ Lists tags, optionally searching by name (primary language).
 ```ts
 type Request = {
 	limit?: number; // default 50, max 100
-	offset?: number;
+	offset?: number; // default 0
 	search?: string; // filters tags by name (primary language)
 };
 type Response = Tag[];
@@ -354,12 +479,14 @@ type Response = Tag[];
 ```ts
 type Request = {
 	name: string; // name for the primary language variant
-	is_private: boolean; // default false
+	is_private?: boolean; // default false
 };
 type Response = Tag;
 ```
 
 <h4 id="update-tag">Update a tag</h4>
+
+Only the provided fields are updated. `null` values are ignored.
 
 `PATCH /tag/{id}`
 
@@ -367,8 +494,8 @@ type Response = Tag;
 type Request = {
 	is_private?: boolean;
 	slug?: string;
-	code_head?: string | null;
-	code_foot?: string | null;
+	code_head?: string;
+	code_foot?: string;
 };
 type Response = Tag;
 ```
@@ -382,6 +509,19 @@ type Request = {};
 type Response = {};
 ```
 
+<h4 id="check-tag-slug">Check slug availability</h4>
+
+`GET /tag/{id}/slug-available`
+
+```ts
+type Request = {
+	slug: string;
+};
+type Response = {
+	available: boolean;
+};
+```
+
 <h4 id="create-tag-variant">Create a tag variant</h4>
 
 `POST /tag/{id}/variant`
@@ -390,6 +530,7 @@ type Response = {};
 type Request = {
 	language_id: number;
 };
+type Response = TagVariant;
 ```
 
 <h4 id="update-tag-variant">Update a tag variant</h4>
@@ -399,12 +540,15 @@ type Request = {
 ```ts
 type Request = {
 	language_id: number;
-	name?: string;
-	description?: string | null;
+	name?: string | null; // max 255 chars
+	description?: string | null; // max 255 chars
 };
+type Response = TagVariant;
 ```
 
 <h4 id="delete-tag-variant">Delete a tag variant</h4>
+
+The primary language variant cannot be deleted.
 
 `DELETE /tag/{id}/variant`
 
@@ -412,6 +556,7 @@ type Request = {
 type Request = {
 	language_id: number;
 };
+type Response = {};
 ```
 
 <h3 id="users">Users</h3>
@@ -419,11 +564,11 @@ type Request = {
 Endpoints:
 
 - `GET /users` - Get users
-- `GET /users/search` - Search users
-- `POST /user` - Create a user
+- `POST /user` - Add a user
 - `POST /user/guest` - Create a guest user
 - `PATCH /user/{id}` - Update a user
 - `DELETE /user/{id}` - Delete a user
+- `GET /user/{id}/slug-available` - Check slug availability
 - `POST /user/{id}/variant` - Create a user variant
 - `PATCH /user/{id}/variant` - Update a user variant
 - `DELETE /user/{id}/variant` - Delete a user variant
@@ -439,9 +584,9 @@ Objects:
 
 ```ts
 type Request = {
-	limit?: number;
-	offset?: number;
-	search?: string;
+	limit?: number; // default 50
+	offset?: number; // default 0
+	search?: string; // searches by name
 };
 type Response = {
 	users: User[];
@@ -450,32 +595,23 @@ type Response = {
 };
 ```
 
-<h4 id="search-users">Search users</h4>
+<h4 id="create-user">Add a user</h4>
 
-Searches for users by name.
-
-`GET /users/search`
-
-```ts
-type Request = {
-	search: string;
-};
-type Response = User[];
-```
-
-<h4 id="create-user">Create a user</h4>
+Adds a HYVOR user (a member of your organization) to the blog.
 
 `POST /user`
 
 ```ts
 type Request = {
-	username_or_email: string;
-	role: 'owner' | 'admin' | 'editor' | 'writer' | 'contributor';
+	hyvor_user_id: number;
+	role: 'admin' | 'editor' | 'writer' | 'contributor';
 };
 type Response = User;
 ```
 
 <h4 id="create-guest-user">Create a guest user</h4>
+
+Creates an author without a HYVOR account.
 
 `POST /user/guest`
 
@@ -488,14 +624,16 @@ type Response = User;
 
 <h4 id="update-user">Update a user</h4>
 
+Only the provided fields are updated. `null` values are ignored. The status of an admin cannot be changed.
+
 `PATCH /user/{id}`
 
 ```ts
 type Request = {
 	hyvor_user_id?: number;
-	role?: 'owner' | 'admin' | 'editor' | 'writer' | 'contributor';
-	status: 'active' | 'blocked';
-	slug: string;
+	role?: 'admin' | 'editor' | 'writer' | 'contributor';
+	status?: 'active' | 'blocked';
+	slug?: string;
 	email?: string;
 	website_url?: string;
 	picture_url?: string;
@@ -512,6 +650,8 @@ type Response = User;
 
 <h4 id="delete-user">Delete a user</h4>
 
+Admins cannot be deleted.
+
 `DELETE /user/{id}`
 
 ```ts
@@ -519,12 +659,27 @@ type Request = {};
 type Response = {};
 ```
 
+<h4 id="check-user-slug">Check slug availability</h4>
+
+`GET /user/{id}/slug-available`
+
+```ts
+type Request = {
+	slug: string;
+};
+type Response = {
+	available: boolean;
+};
+```
+
 <h4 id="create-user-variant">Create a user variant</h4>
 
 `POST /user/{id}/variant`
 
 ```ts
-type Request = {};
+type Request = {
+	language_id: number;
+};
 type Response = UserVariant;
 ```
 
@@ -534,19 +689,24 @@ type Response = UserVariant;
 
 ```ts
 type Request = {
-	name?: string;
-	bio?: string;
-	location?: string;
+	language_id: number;
+	name?: string | null; // max 255 chars
+	bio?: string | null; // max 255 chars
+	location?: string | null; // max 255 chars
 };
 type Response = UserVariant;
 ```
 
 <h4 id="delete-user-variant">Delete a user variant</h4>
 
+The primary language variant cannot be deleted.
+
 `DELETE /user/{id}/variant`
 
 ```ts
-type Request = {};
+type Request = {
+	language_id: number;
+};
 type Response = {};
 ```
 
@@ -555,11 +715,11 @@ type Response = {};
 Endpoints:
 
 - `GET /media` - Get media
-- `POST /media` - Create a media
-- `POST /media/from-url` - Create a media from URL
-- `DELETE /media/{id}` - Delete a navigation
-- `GET /media/unsplash/search` - Get media from unsplash
-- `PATCH /media` - Patch media
+- `POST /media` - Upload a media file
+- `POST /media/from-url` - Upload a media file from URL
+- `PATCH /media/{id}` - Rename a media file
+- `DELETE /media/{id}` - Delete a media file
+- `GET /media/unsplash/search` - Search Unsplash images
 
 Objects:
 
@@ -571,28 +731,31 @@ Objects:
 
 ```ts
 type Request = {
-	limit: number;
-	offset: number;
+	limit?: number; // default 50
+	offset?: number; // default 0
 	search?: string;
-	extensions?: string[];
-	type?: string;
+	extensions?: string[]; // ex: ['png', 'jpg']
+	type?: 'image'; // only images (overrides extensions)
 };
 type Response = Media[];
 ```
 
-<h4 id="create-media">Create a media</h4>
+<h4 id="create-media">Upload a media file</h4>
+
+Send the request as `multipart/form-data`.
 
 `POST /media`
 
 ```ts
 type Request = {
 	file: File;
-	post_id: number;
+	post_id?: number;
+	name?: string; // custom file name
 };
 type Response = Media;
 ```
 
-<h4 id="create-media-from-url">Create a media from URL</h4>
+<h4 id="create-media-from-url">Upload a media file from URL</h4>
 
 `POST /media/from-url`
 
@@ -604,7 +767,18 @@ type Request = {
 type Response = Media;
 ```
 
-<h4 id="delete-media">Delete a media</h4>
+<h4 id="update-media">Rename a media file</h4>
+
+`PATCH /media/{id}`
+
+```ts
+type Request = {
+	name: string;
+};
+type Response = Media;
+```
+
+<h4 id="delete-media">Delete a media file</h4>
 
 `DELETE /media/{id}`
 
@@ -613,13 +787,22 @@ type Request = {};
 type Response = {};
 ```
 
-<h4 id="update-media">Patch a media</h4>
+<h4 id="search-unsplash">Search Unsplash images</h4>
 
-`PATCH /media/{id}`
+`GET /media/unsplash/search`
 
 ```ts
-type Request = Partial<Media>;
-type Response = Media;
+type Request = {
+	search: string;
+	page: number;
+};
+type Response = {
+	url: string;
+	author: string;
+	author_url: string;
+	title: string | null;
+	alt: string | null;
+}[];
 ```
 
 <h3 id="navigation">Navigation</h3>
@@ -627,7 +810,7 @@ type Response = Media;
 Endpoints:
 
 - `GET /navigations` - Get navigations
-- `PATCH /navigations/sort` - Update sort navigations
+- `PATCH /navigations/sort` - Sort navigations
 - `POST /navigation` - Create a navigation
 - `PATCH /navigation/{id}` - Update a navigation
 - `DELETE /navigation/{id}` - Delete a navigation
@@ -649,13 +832,13 @@ type Request = {};
 type Response = Navigation[];
 ```
 
-<h4 id="sort-navigations">Update sort navigations</h4>
+<h4 id="sort-navigations">Sort navigations</h4>
 
 `PATCH /navigations/sort`
 
 ```ts
 type Request = {
-	ids?: number[];
+	ids: number[]; // navigation IDs in the new order
 };
 type Response = {};
 ```
@@ -667,7 +850,7 @@ type Response = {};
 ```ts
 type Request = {
 	url: string;
-	name: string;
+	name: string; // name for the primary language variant
 	type: 'header' | 'footer';
 };
 type Response = Navigation;
@@ -748,7 +931,7 @@ Objects:
 
 ```ts
 type Request = {};
-type Response = Languages[];
+type Response = Language[];
 ```
 
 <h4 id="create-language">Create a language</h4>
@@ -759,25 +942,29 @@ type Response = Languages[];
 type Request = {
 	code: string; // max 12 chars
 	name: string; // max 255 chars
-	direction: 'ltr' | 'rtl';
+	direction?: 'ltr' | 'rtl'; // default ltr
 };
 type Response = Language;
 ```
 
-<h4 id="updata-language">Update a language</h4>
+<h4 id="update-language">Update a language</h4>
+
+Only the provided fields are updated.
 
 `PATCH /language/{id}`
 
 ```ts
 type Request = {
-	code: string; // max 12 chars
-	name: string; // max 255 chars
-	direction: 'ltr' | 'rtl';
+	code?: string; // max 12 chars
+	name?: string; // max 255 chars
+	direction?: 'ltr' | 'rtl';
 };
 type Response = Language;
 ```
 
 <h4 id="delete-language">Delete a language</h4>
+
+The primary language cannot be deleted.
 
 `DELETE /language/{id}`
 
@@ -806,8 +993,8 @@ Objects:
 ```ts
 type Request = {
 	search?: string;
-	limit?: number;
-	offset?: number;
+	limit?: number; // default 25, max 100
+	offset?: number; // default 0
 };
 type Response = Redirect[];
 ```
@@ -818,9 +1005,9 @@ type Response = Redirect[];
 
 ```ts
 type Request = {
-	dynamic: boolean;
+	dynamic: boolean; // if true, `path` is a regex (max 5 dynamic redirects)
 	path: string;
-	to: string;
+	to: string; // URL
 	type: 'temporary' | 'permanent';
 };
 type Response = Redirect;
@@ -856,10 +1043,12 @@ Endpoints:
 - `POST /webhook` - Create a webhook
 - `PATCH /webhook/{id}` - Update a webhook
 - `DELETE /webhook/{id}` - Delete a webhook
+- `GET /webhook-deliveries` - Get webhook deliveries
 
 Objects:
 
 - [Webhook](/docs/api-console#webhook-object)
+- [WebhookDelivery](/docs/api-console#webhook-delivery-object)
 
 <h4 id="get-webhooks">Get webhooks</h4>
 
@@ -877,19 +1066,19 @@ type Response = Webhook[];
 ```ts
 type Request = {
 	url: string;
-	events: 'cache.single' | 'cache.templates' | 'cache.all'[];
+	events: WebhookEvent[];
 };
 type Response = Webhook;
 ```
 
-<h4 id="updata-webhook">Update a webhook</h4>
+<h4 id="update-webhook">Update a webhook</h4>
 
 `PATCH /webhook/{id}`
 
 ```ts
 type Request = {
 	url?: string;
-	events?: 'cache.single' | 'cache.templates' | 'cache.all'[];
+	events?: WebhookEvent[];
 };
 type Response = Webhook;
 ```
@@ -903,6 +1092,19 @@ type Request = {};
 type Response = {};
 ```
 
+<h4 id="get-webhook-deliveries">Get webhook deliveries</h4>
+
+`GET /webhook-deliveries`
+
+```ts
+type Request = {
+	webhook_id?: number;
+	limit?: number; // default 50, max 100
+	offset?: number; // default 0
+};
+type Response = WebhookDelivery[];
+```
+
 <h3 id="theme-files">Theme Files</h3>
 
 Endpoints:
@@ -911,10 +1113,11 @@ Endpoints:
 - `POST /theme/file` - Create a theme file
 - `PATCH /theme/file/{id}` - Update a theme file
 - `DELETE /theme/file/{id}` - Delete a theme file
+- `GET /theme/file/name-available` - Check file name availability
 
 Objects:
 
-- [FileObject](/docs/api-console#file-object)
+- [ThemeFile](/docs/api-console#file-object)
 
 <h4 id="get-theme-files">Get theme files</h4>
 
@@ -922,24 +1125,26 @@ Objects:
 
 ```ts
 type Request = {};
-type Response = FileObject[];
+type Response = ThemeFile[];
 ```
 
 <h4 id="create-theme-file">Create a theme file</h4>
+
+Set the content with `content`, or upload it as `file` (`multipart/form-data`).
 
 `POST /theme/file`
 
 ```ts
 type Request = {
-	folder: 'templates' | 'assets' | 'styles' | 'lang';
+	folder?: 'templates' | 'assets' | 'styles' | 'lang' | null;
 	name: string;
 	content?: string;
-	file: File;
+	file?: File;
 };
-type Response = FileObject;
+type Response = ThemeFile;
 ```
 
-<h4 id="updata-theme-file">Update a theme file</h4>
+<h4 id="update-theme-file">Update a theme file</h4>
 
 `PATCH /theme/file/{id}`
 
@@ -948,7 +1153,7 @@ type Request = {
 	name?: string;
 	content?: string;
 };
-type Response = FileObject;
+type Response = ThemeFile;
 ```
 
 <h4 id="delete-theme-file">Delete a theme file</h4>
@@ -960,60 +1165,75 @@ type Request = {};
 type Response = {};
 ```
 
+<h4 id="check-theme-file-name">Check file name availability</h4>
+
+`GET /theme/file/name-available`
+
+```ts
+type Request = {
+	name: string;
+	folder?: 'templates' | 'assets' | 'styles' | 'lang';
+};
+type Response = {
+	available: boolean;
+};
+```
+
 <h3 id="export">Export</h3>
 
 Endpoints:
 
-- `GET /exports` - Get exports
-- `POST /export` - Create an export
+- `GET /data/exports` - Get exports
+- `POST /data/export` - Create an export
 
 Objects:
 
-- [ExportObject](/docs/api-console#export-object)
+- [Export](/docs/api-console#export-object)
 
 <h4 id="get-exports">Get exports</h4>
 
-`GET /exports`
+`GET /data/exports`
 
 ```ts
 type Request = {};
-type Response = ExportObject[];
+type Response = Export[];
 ```
 
 <h4 id="create-export">Create an export</h4>
 
-`POST /export`
+Starts a new export in the HYVOR Blogs format. Fails with `422` if there is already a pending export.
+
+`POST /data/export`
 
 ```ts
 type Request = {};
-type Response = ExportObject;
+type Response = Export;
 ```
 
 <h3 id="link-analysis">Link Analysis</h3>
 
 Endpoints:
 
-- `POST /link-analysis/check-urls` - Check post variant link
+- `POST /link-analysis/check-urls` - Check post variant links
 - `PATCH /link-analysis/ignore-link` - Ignore a link
 - `GET /link-analysis/stats` - Get link statistics
 - `GET /link-analysis/links` - Get links
 - `GET /link-analysis/checks` - Get checks
-- `POST /link-analysis/check` - Create a check
+- `POST /link-analysis/check` - Start a check
 
 Objects:
 
 - [Link](/docs/api-console#link-object)
 - [Check](/docs/api-console#check-object)
 
-<h4 id="check-variant-urls">Check post variant link</h4>
+<h4 id="check-variant-urls">Check post variant links</h4>
 
 `POST /link-analysis/check-urls`
 
 ```ts
 type Request = {
 	post_variant_id: number;
-	urls: string[];
-	force?: boolean;
+	urls: string[]; // only the first 100 are checked
 };
 type Response = LinkObject[];
 ```
@@ -1025,8 +1245,8 @@ type Response = LinkObject[];
 ```ts
 type Request = {
 	post_variant_id: number;
-	urls: string[];
-	status: boolean;
+	url: string;
+	status: boolean; // true to ignore, false to un-ignore
 };
 type Response = LinkObject;
 ```
@@ -1038,7 +1258,13 @@ type Response = LinkObject;
 ```ts
 type Request = {};
 type Response = {
-	counts: number;
+	counts: {
+		ok: number;
+		redirect: number;
+		broken: number;
+		risky: number;
+		ignored: number;
+	};
 };
 ```
 
@@ -1048,9 +1274,10 @@ type Response = {
 
 ```ts
 type Request = {
-	type?: 'ok' | 'broken' | 'ignored' | 'redirected';
-	limit?: number;
-	offset?: number;
+	type?: 'ok' | 'broken' | 'risky' | 'redirect' | 'ignored';
+	post_variant_id?: number;
+	limit?: number; // default 100, max 100
+	offset?: number; // default 0
 };
 type Response = LinkObject[];
 ```
@@ -1061,13 +1288,15 @@ type Response = LinkObject[];
 
 ```ts
 type Request = {
-	limit?: number;
-	offset?: number;
+	limit?: number; // default 50, max 100
+	offset?: number; // default 0
 };
 type Response = CheckObject[];
 ```
 
-<h4 id="create-check">Create a check</h4>
+<h4 id="create-check">Start a check</h4>
+
+Starts checking all links of the blog. Fails with `422` if a check is already running, or if a check was completed in the last 24 hours.
 
 `POST /link-analysis/check`
 
@@ -1107,23 +1336,25 @@ type Request = {
 	name: string;
 	match: string;
 	template: string;
-	post_filter?: string;
-	content_type?: string;
+	posts_filter?: string | null;
+	content_type?: string | null;
 };
 type Response = Route;
 ```
 
 <h4 id="update-route">Update a route</h4>
 
+Only the provided fields are updated.
+
 `PATCH /route/{id}`
 
 ```ts
 type Request = {
-	name: string;
-	match: string;
-	template: string;
-	post_filter?: string;
-	content_type?: string;
+	name?: string;
+	match?: string;
+	template?: string;
+	posts_filter?: string | null;
+	content_type?: string | null;
 };
 type Response = Route;
 ```
@@ -1141,21 +1372,11 @@ type Response = {};
 
 Endpoints:
 
-- `GET /misc/themes` - Get all themes
-- `GET /misc/prosemirror/json` - Get prosemirror json
+- `GET /misc/prosemirror/json` - Get ProseMirror JSON from HTML
 - `DELETE /blog/cache` - Delete blog cache
 - `DELETE /blog` - Delete the blog
 
-<h4 id="get-all-themes">Get all themes</h4>
-
-`GET /misc/themes`
-
-```ts
-type Request = {};
-type Response = Theme[];
-```
-
-<h4 id="get-prosemirror-json">Get prosemirror JSON from HTML</h4>
+<h4 id="get-prosemirror-json">Get ProseMirror JSON from HTML</h4>
 
 `GET /misc/prosemirror/json`
 
@@ -1170,12 +1391,14 @@ type Response = {
 
 <h4 id="delete-blog-cache">Delete blog cache</h4>
 
+Requires the `blog.delete` scope.
+
 `DELETE /blog/cache`
 
 ```ts
 type Request = {
 	type: 'all' | 'template' | 'paths';
-	paths?: string[];
+	paths?: string[]; // when type is 'paths'
 };
 type Response = {};
 ```
@@ -1199,17 +1422,22 @@ interface Blog {
 	id: number;
 	created_at: number;
 	is_blocked: boolean;
+	theme_version_id: number | null;
 	subdomain: string;
-	type: 'default' | 'dev';
+	type: 'default' | 'dev' | 'preview';
+	url: string;
+
 	hosting_at: 'subdomain' | 'domain' | 'self';
 	hosting_domain: string | null;
 	hosting_url: string | null;
-
-	embeddable: boolean;
-	embedding_domains: string | null;
+	hosting_redirect_subdomain: boolean;
 
 	logo_url: string | null;
 	cover_url: string | null;
+	icon_url: string | null;
+
+	embeddable: boolean;
+	embedding_domains: string | null;
 
 	social_facebook: string | null;
 	social_twitter: string | null;
@@ -1224,7 +1452,9 @@ interface Blog {
 
 	seo_indexing: boolean;
 	seo_robots_txt: string | null;
+	seo_rich_schema: boolean;
 	seo_external_links_follow: 'follow' | 'nofollow';
+
 	comments_code: string | null;
 	newsletter_code: string | null;
 
@@ -1235,7 +1465,16 @@ interface Blog {
 	syntax_line_numbers: boolean;
 	syntax_theme: string | null;
 
+	heading_anchors: boolean;
 	flashload: boolean;
+
+	link_analysis_enabled: boolean;
+	link_analysis_email_report: 'never' | 'broken' | 'always';
+
+	ai_model: string;
+	ai_translation_enabled: boolean;
+	ai_agent: boolean;
+
 	variants: BlogVariant[];
 }
 ```
@@ -1244,6 +1483,7 @@ interface Blog {
 
 ```ts
 interface BlogVariant {
+	id: number;
 	language_id: number;
 	name: string | null;
 	description: string | null;
@@ -1258,7 +1498,6 @@ interface Post {
 	preview_id: string;
 	created_at: number;
 	updated_at: number;
-	published_at: number | null;
 
 	is_featured: boolean;
 	is_page: boolean;
@@ -1268,39 +1507,58 @@ interface Post {
 	code_head: string | null;
 	code_foot: string | null;
 
-	variant_statuses: {
-		id: number;
-		language_id: number;
-		status: 'draft' | 'published' | 'scheduled';
-	}[];
+	variants: PostVariantSummary[];
 
 	tags: Tag[];
 	authors: User[];
 }
 ```
 
-`variant_statuses` only tells you which languages a post has and their status. Fetch `GET /post/{id}?variant_language_code=...` to get the full [PostVariant](/docs/api-console#post-variant-object) object (content, title, SEO fields, etc.) for a single language.
+`variants` only tells you which languages a post has and their status. Fetch `GET /post/{id}/variant?language_id=...` to get the full [PostVariant](/docs/api-console#post-variant-object) object (title, SEO fields, etc.) and its draft content for a single language.
 
 <h3 id="post-variant-object">PostVariant Object</h3>
 
 ```ts
 interface PostVariant {
+	id: number;
 	language_id: number;
 
 	slug: string | null;
 	status: 'draft' | 'published' | 'scheduled';
 	url: string;
 
-	content: string | null;
-	content_unsaved: string | null;
+	content: string | null; // published content (ProseMirror JSON). See GET /post/{id}/variant for the draft content
 	title: string | null;
 	description: string | null;
+
+	published_at: number | null;
+	content_updated_at: number | null;
+
+	seo_primary_keyword: string | null;
+	seo_secondary_keywords: string[];
+	seo_score: number | null;
+
+	link_analysis: Record<string, number>; // URL => HTTP status code
+}
+```
+
+<h3 id="post-variant-summary-object">PostVariantSummary Object</h3>
+
+```ts
+interface PostVariantSummary {
+	id: number;
+	language_id: number;
+	status: 'draft' | 'published' | 'scheduled';
+	updated_at: number | null;
+	content_updated_at: number | null;
+	words: number | null;
+	seo_score: number | null;
 }
 ```
 
 <h3 id="post-list-item-object">PostListItem Object</h3>
 
-Returned by `GET /posts` and `GET /pages`. A lightweight per-post summary: `slug`, `url`, `title`, and `link_analysis` reflect the variant of the requested (or blog's primary) language, and `tags`/`authors` are just their primary-language names. Fetch `GET /post/{id}` for the full [Post](/docs/api-console#post-object) object, including tags and authors.
+Returned by `GET /posts` and `GET /pages`. A lightweight per-post summary: `published_at`, `slug`, `url`, `title`, and `link_analysis` reflect the variant of the requested (or blog's primary) language, and `tags`/`authors` only contain their primary-language names. Use `GET /post/{id}/variant` for the full variant.
 
 ```ts
 interface PostListItem {
@@ -1317,13 +1575,16 @@ interface PostListItem {
 	title: string | null;
 	link_analysis: Record<string, number>;
 
-	variant_statuses: {
-		language_id: number;
-		status: 'draft' | 'published' | 'scheduled';
-	}[];
+	variants: PostVariantSummary[];
 
-	tags: string[]; // tag names, primary language
-	authors: string[]; // author names, primary language
+	tags: {
+		name: string;
+		is_private: boolean;
+	}[];
+	authors: {
+		name: string;
+		picture_url: string | null;
+	}[];
 }
 ```
 
@@ -1349,7 +1610,7 @@ interface Tag {
 ```ts
 interface TagVariant {
 	language_id: number;
-	url: string | null;
+	url: string;
 	name: string | null;
 	description: string | null;
 }
@@ -1363,13 +1624,13 @@ interface User {
 	created_at: number;
 	updated_at: number;
 
-	hyvor_user_id: number | null;
+	hyvor_user_id: number | null; // null for guest users
 
 	status: 'invited' | 'active' | 'blocked';
-	role: 'owner' | 'admin' | 'editor' | 'writer' | 'contributor';
+	role: 'admin' | 'editor' | 'writer' | 'contributor';
 	slug: string;
 	posts_count: number;
-	email: string;
+	email: string | null;
 
 	picture_url: string | null;
 	website_url: string | null;
@@ -1390,6 +1651,7 @@ interface User {
 
 ```ts
 interface UserVariant {
+	user_id: number;
 	language_id: number;
 	url: string;
 	name: string | null;
@@ -1403,11 +1665,12 @@ interface UserVariant {
 ```ts
 interface Media {
 	id: number;
+	post_id: number | null;
 	uploaded_at: number;
-	name: string;
 	url: string;
+	name: string;
 	original_name: string;
-	extension: string;
+	extension: string | null;
 }
 ```
 
@@ -1418,7 +1681,7 @@ interface Navigation {
 	id: number;
 	created_at: number;
 	url: string;
-	type: NavigationType;
+	type: 'header' | 'footer';
 	sort: number;
 	variants: NavigationVariant[];
 }
@@ -1441,6 +1704,7 @@ interface Language {
 	code: string;
 	name: string;
 	is_primary: boolean;
+	direction: 'ltr' | 'rtl';
 }
 ```
 
@@ -1450,6 +1714,7 @@ interface Language {
 interface Redirect {
 	id: number;
 	created_at: number;
+	dynamic: boolean;
 	path: string;
 	to: string;
 	type: 'temporary' | 'permanent';
@@ -1462,8 +1727,43 @@ interface Redirect {
 interface Webhook {
 	id: number;
 	url: string;
-	events: string[];
+	events: WebhookEvent[];
 	secret: string;
+}
+
+type WebhookEvent =
+	| 'blog.updated'
+	| 'post.created'
+	| 'post.updated'
+	| 'post.deleted'
+	| 'post.variant.published'
+	| 'post.variant.unpublished'
+	| 'tag.created'
+	| 'tag.updated'
+	| 'tag.deleted'
+	| 'user.created'
+	| 'user.updated'
+	| 'user.deleted'
+	| 'media.created'
+	| 'media.deleted'
+	| 'navigation.changed'
+	| 'routes.changed'
+	| 'languages.changed'
+	| 'cache.single'
+	| 'cache.templates'
+	| 'cache.all';
+```
+
+<h3 id="webhook-delivery-object">WebhookDelivery Object</h3>
+
+```ts
+interface WebhookDelivery {
+	id: number;
+	created_at: number;
+	url: string;
+	event: WebhookEvent;
+	status: 'pending' | 'retrying' | 'failed' | 'success';
+	response: string | null;
 }
 ```
 
@@ -1472,7 +1772,6 @@ interface Webhook {
 ```ts
 interface Route {
 	id: number;
-	created_at: number;
 	name: string;
 	match: string;
 	template: string;
@@ -1482,14 +1781,14 @@ interface Route {
 }
 ```
 
-<h3 id="file-object">File Object</h3>
+<h3 id="file-object">ThemeFile Object</h3>
 
 ```ts
-interface FileObject {
+interface ThemeFile {
 	id: number;
 	name: string;
-	content: string | null;
-	folder: 'templates' | 'assets' | 'styles' | 'lang';
+	content: string | null; // null for binary files
+	folder: 'templates' | 'assets' | 'styles' | 'lang' | null;
 }
 ```
 
@@ -1498,21 +1797,11 @@ interface FileObject {
 ```ts
 interface Export {
 	id: number;
-	createdf_at: number;
+	created_at: number;
 	format: 'hyvor_blogs' | 'wordpress';
 	status: 'pending' | 'completed' | 'failed';
 	url: string | null;
-	error?: string;
-}
-```
-
-<h3 id="theme-object">Theme Object</h3>
-
-```ts
-interface Theme {
-	id: number;
-	type: 'original' | 'ported';
-	name: string;
+	error: string | null;
 }
 ```
 
@@ -1524,12 +1813,15 @@ interface LinkObject {
 	url: string;
 	full_url: string;
 	status_code: number;
-	status_type: 'ok' | 'broken' | 'redirect' | 'ignored';
+	status_type: 'ok' | 'broken' | 'risky' | 'redirect' | 'ignored';
 	ignored: boolean;
+	ignore_reason: string | null;
+	comment: string | null;
 	post_id: number;
 	post_variant_id: number;
 	post_variant_language_id: number;
-	post_variant_title: string;
+	post_variant_title: string | null;
+	post_variant_url: string;
 }
 ```
 
@@ -1541,13 +1833,14 @@ interface CheckObject {
 	created_at: number;
 	status: 'pending' | 'completed' | 'failed';
 	error: string | null;
-	post_count: number;
+	posts_count: number;
 	post_variants_count: number;
-	page_count: number;
+	pages_count: number;
 	page_variants_count: number;
 	links_total_count: number;
 	links_ok_count: number;
 	links_broken_count: number;
+	links_risky_count: number | null;
 	links_redirect_count: number;
 	links_ignored_count: number;
 }

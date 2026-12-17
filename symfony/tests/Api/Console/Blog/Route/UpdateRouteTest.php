@@ -45,6 +45,36 @@ class UpdateRouteTest extends ApiTestCase
         $this->getEd()->assertDispatched(RouteChangedEvent::class);
     }
 
+    public function test_partial_update_keeps_other_fields(): void
+    {
+        [$blog, $user] = BlogFactory::createOneWithUser(
+            ['subdomain' => 'route-update-partial'],
+            ['status' => UserStatus::ACTIVE],
+        );
+        $route = RouteFactory::createOne([
+            'blog' => $blog,
+            'name' => 'Old Name',
+            'match' => '/old',
+            'template' => 'old-template',
+            'posts_filter' => 'some-filter',
+            'content_type' => 'some-type',
+        ]);
+
+        $this->consoleBlogApi('PATCH', 'route-update-partial', '/route/' . $route->getId(), [
+            'name' => 'New Name',
+            // null is ignored for required fields
+            'match' => null,
+        ], user: $user);
+
+        $this->assertResponseIsSuccessful();
+        $json = $this->getJson();
+        $this->assertSame('New Name', $json['name']);
+        $this->assertSame('/old', $json['match']);
+        $this->assertSame('old-template', $json['template']);
+        $this->assertSame('some-filter', $json['posts_filter']);
+        $this->assertSame('some-type', $json['content_type']);
+    }
+
     public function test_update_to_null(): void
     {
         [$blog, $user] = BlogFactory::createOneWithUser(

@@ -94,7 +94,24 @@ class RoutesController
         #[MapBlogEntity] RouteEntity $route,
         #[MapRequestPayload] UpdateRouteInput $input,
     ): JsonResponse {
-        $route = $this->routeService->updateRoute($route, (array) $input);
+        $updates = [];
+        if ($input->hasProperty('name') && $input->name !== null) {
+            $updates['name'] = $input->name;
+        }
+        if ($input->hasProperty('match') && $input->match !== null) {
+            $updates['match'] = $input->match;
+        }
+        if ($input->hasProperty('template') && $input->template !== null) {
+            $updates['template'] = $input->template;
+        }
+        if ($input->hasProperty('posts_filter')) {
+            $updates['posts_filter'] = $input->posts_filter;
+        }
+        if ($input->hasProperty('content_type')) {
+            $updates['content_type'] = $input->content_type;
+        }
+
+        $route = $this->routeService->updateRoute($route, $updates);
 
         return new JsonResponse(new RouteObject($route));
     }
