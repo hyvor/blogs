@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../schema.json
+# Stateless CSRF protection, required by the Sudo messenger monitor UI actions
+# (zenstruck/messenger-monitor-bundle 0.8+)
+framework:
+    csrf_protection:
+        enabled: true
+        stateless_token_ids:
+            - zenstruck_messenger_monitor_remove
+            - zenstruck_messenger_monitor_retry
+            - zenstruck_messenger_monitor_trigger
