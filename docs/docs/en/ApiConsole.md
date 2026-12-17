@@ -230,7 +230,9 @@ type Response = {
 };
 ```
 
-`document.content` is the current working content (the draft, which may be ahead of what is published) in the requested format. `json` is the raw ProseMirror JSON. Pass `document.version` as `base_version` when updating to avoid overwriting concurrent edits. Requires `posts.read` scope.
+- `document.content` is the current working content (the draft, which may be ahead of what is published) in the requested format. 
+- format `json` returns the raw ProseMirror JSON. 
+- Pass `document.version` as `base_version` when updating (PATCH /post/{id}/variant) to avoid overwriting concurrent edits.
 
 <h4 id="update-post-variant">Update a post variant</h4>
 
@@ -249,10 +251,10 @@ type Request = {
 type Response = PostVariant;
 ```
 
-`content` replaces the whole draft document. It does not publish it - use [Publish](/docs/api-console#publish-post-variant) afterwards. Editors that have the post open receive the new document live.
+`content` replaces the whole draft document. It does not publish it - use [Publish](/docs/api-console#publish-post-variant) afterwards.
 
 - `format` can be `markdown`, `html` (sanitized), or `json` ([ProseMirror JSON](/docs/api-console#get-prosemirror-json)). Unparseable content returns `422`.
-- If `base_version` is set and the document has changed since that version, the request fails with `409` (`message: "version_mismatch"`) and **nothing** is updated. Fetch the variant again and retry. If `base_version` is null or omitted, `content` overwrites the document.
+- If `base_version` is set and the document has changed since that version, the request fails with `409` (`message: "version_mismatch"`). Fetch the variant again and retry.
 
 <h4 id="publish-post-variant">Publish a post variant</h4>
 
