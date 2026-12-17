@@ -323,7 +323,7 @@ type Response = {
 
 - `document.content` is the current working content (the draft, which may be ahead of what is published) in the requested format.
 - format `json` returns the raw ProseMirror JSON.
-- Pass `document.version` as `base_version` when updating (PATCH /post/{id}/variant) to avoid overwriting concurrent edits.
+- Pass `document.version` as `base_version` when updating (`PATCH /post/{id}/variant`) to avoid overwriting concurrent edits.
 
 <h4 id="update-post-variant">Update a post variant</h4>
 
