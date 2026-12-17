@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Blog\Post;
 
-use App\Api\Console\Controller\PostController;
+use App\Api\Console\Controller\PostsController;
 use App\Service\Post\Content\PostContentConverter;
 use App\Tests\Case\ApiTestCase;
 use App\Tests\Factory\BlogFactory;
@@ -12,7 +12,7 @@ use App\Tests\Factory\PostVariantFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[CoversClass(PostController::class)]
+#[CoversClass(PostsController::class)]
 #[CoversClass(PostContentConverter::class)]
 class GetPostVariantTest extends ApiTestCase
 {

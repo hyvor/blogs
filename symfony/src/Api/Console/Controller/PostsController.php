@@ -26,6 +26,7 @@ use App\Entity\Enum\PostVariantStatus;
 use App\Entity\Post;
 use App\Service\Language\LanguageService;
 use App\Service\Post\Content\PostContentConverter;
+use App\Service\Post\Content\PostContentFormat;
 use App\Service\Post\Content\PostContentService;
 use App\Service\Post\Document\DocumentService;
 use App\Service\Post\Document\Exception\SetContentUnsavedVersionMismatchException;
@@ -248,12 +249,17 @@ class PostsController
         return new JsonResponse($this->postObjectFactory->createVariant($variant), 201);
     }
 
-    /**
-     * Get a variant with its working (draft) content in the requested format.
-     * Pass the returned `document.version` as `base_version` when updating to detect conflicts.
-     */
     #[Route('/post/{id}/variant', methods: ['GET'], requirements: ['id' => Requirement::DIGITS])]
     #[ScopeRequired(Scope::POSTS_READ)]
+    #[OA\Get(
+        description: 'Returns a post variant with its working (draft) content in the requested format. Pass the returned `document.version` as `base_version` when updating to detect conflicts.',
+        summary: 'Get a post variant',
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Returns the variant and its draft document.',
+        content: new OA\JsonContent(properties: [new OA\Property(property: 'variant', ref: new Model(type: PostVariantObject::class)), new OA\Property(property: 'document', type: 'object', properties: [new OA\Property(property: 'format', ref: new Model(type: PostContentFormat::class)), new OA\Property(property: 'content', type: 'string'), new OA\Property(property: 'version', type: 'integer')])]),
+    )]
     public function getPostVariant(
         #[MapBlogEntity] Post $post,
         #[MapQueryString] GetPostVariantInput $input = new GetPostVariantInput(),
@@ -295,7 +301,7 @@ class PostsController
     #[Route('/post/{id}/variant', methods: ['PATCH'])]
     #[ScopeRequired(Scope::POSTS_WRITE)]
     #[OA\Patch(
-        description: 'Updates the content or settings of a post variant. Only the provided fields are updated.',
+        description: 'Updates the draft content or settings of a post variant. Only the provided fields are updated. `content` replaces the whole draft document (it is not published). If `base_version` is set and the document has changed since, the request fails with 409 and nothing is updated.',
         summary: 'Update a post variant',
     )]
     #[OA\Response(
