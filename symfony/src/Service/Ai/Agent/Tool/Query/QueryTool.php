@@ -259,7 +259,9 @@ class QueryTool
             }
         }
 
-        return $variants[array_key_first($variants)] ?? null;
+        $first = reset($variants);
+
+        return $first === false ? null : $first;
     }
 
     /**
@@ -273,7 +275,9 @@ class QueryTool
             }
         }
 
-        return $variants[array_key_first($variants)] ?? null;
+        $first = reset($variants);
+
+        return $first === false ? null : $first;
     }
 
 }

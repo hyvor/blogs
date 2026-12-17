@@ -103,7 +103,7 @@ class CountListenerTest extends KernelTestCase
     {
         $blog = BlogFactory::createOneWithPrimaryLanguage();
         $post = PostFactory::createOneFor($blog);
-        $variant = PostVariantFactory::createone(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::PUBLISHED]);
+        $variant = PostVariantFactory::createOne(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::PUBLISHED]);
         $post->getVariants()->add($variant);
 
         $oldUser = UserFactory::createOne(['blog' => $blog]);
@@ -117,7 +117,7 @@ class CountListenerTest extends KernelTestCase
     {
         $blog = BlogFactory::createOneWithPrimaryLanguage();
         $post = PostFactory::createOneFor($blog);
-        $variant = PostVariantFactory::createone(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::DRAFT]);
+        $variant = PostVariantFactory::createOne(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::DRAFT]);
         $post->getVariants()->add($variant);
 
         $oldUser = UserFactory::createOne(['blog' => $blog]);
@@ -131,7 +131,7 @@ class CountListenerTest extends KernelTestCase
     {
         $blog = BlogFactory::createOneWithPrimaryLanguage();
         $post = PostFactory::createOneFor($blog);
-        $variant = PostVariantFactory::createone(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::PUBLISHED]);
+        $variant = PostVariantFactory::createOne(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::PUBLISHED]);
         $post->getVariants()->add($variant);
 
         $oldTag = TagFactory::createOne(['blog' => $blog]);
@@ -145,7 +145,7 @@ class CountListenerTest extends KernelTestCase
     {
         $blog = BlogFactory::createOneWithPrimaryLanguage();
         $post = PostFactory::createOneFor($blog);
-        $variant = PostVariantFactory::createone(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::DRAFT]);
+        $variant = PostVariantFactory::createOne(['post' => $post, 'language' => $blog->getLanguages()[0], 'status' => PostVariantStatus::DRAFT]);
         $post->getVariants()->add($variant);
 
         $oldTag = TagFactory::createOne(['blog' => $blog]);

@@ -41,7 +41,7 @@ class SitemapParser extends ParserAbstract
             $ok = false;
         }
 
-        if (!$ok || $sitemap === null) {
+        if (!$ok) {
             throw new ParserException('Cannot fetch sitemap');
         }
 
