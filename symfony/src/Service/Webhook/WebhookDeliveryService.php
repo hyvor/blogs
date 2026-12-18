@@ -9,6 +9,7 @@ use App\Entity\Webhook;
 use App\Entity\WebhookDelivery;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockAwareTrait;
+use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -18,10 +19,14 @@ class WebhookDeliveryService
 
     private const MAX_RETRIES = 3;
 
+    private HttpClientInterface $httpClient;
+
     public function __construct(
         private EntityManagerInterface $em,
-        private HttpClientInterface $httpClient,
-    ) {}
+        HttpClientInterface $httpClient,
+    ) {
+        $this->httpClient = new NoPrivateNetworkHttpClient($httpClient);
+    }
 
     /**
      * @return WebhookDelivery[]
