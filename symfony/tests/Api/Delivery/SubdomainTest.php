@@ -3,6 +3,7 @@
 namespace App\Tests\Api\Delivery;
 
 use App\Api\Delivery\SubdomainController;
+use App\Service\Delivery\TrialDecorator;
 use App\Entity\Enum\BlogHostingAt;
 use App\Tests\Case\ApiTestCase;
 use App\Tests\Factory\BlogFactory;
@@ -13,15 +14,19 @@ use Hyvor\Internal\Billing\License\BlogsLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 #[CoversClass(SubdomainController::class)]
+#[CoversClass(TrialDecorator::class)]
 class SubdomainTest extends ApiTestCase
 {
 
     protected function setUp(): void
     {
         parent::setUp();
+        // the license is cached per organization
+        $this->getService(CacheItemPoolInterface::class)->clear();
         // by default, blogs have a valid license
         $this->billing()->setLicenses(
             /** @param int[] $ids */
@@ -140,6 +145,69 @@ class SubdomainTest extends ApiTestCase
         $content = $response->getContent();
         $this->assertNotFalse($content);
         $this->assertStringContainsString('<h1>Hello World</h1>', $content);
+    }
+
+    private function setTrialLicense(): void
+    {
+        $this->billing()->setLicenses(
+            /** @param int[] $ids */
+            fn(array $ids) => array_fill_keys(
+                $ids,
+                new ResolvedLicense(ResolvedLicenseType::TRIAL, BlogsLicense::trial())
+            )
+        );
+    }
+
+    public function test_trial_blog_is_noindex_and_shows_banner(): void
+    {
+        $this->setTrialLicense();
+
+        $blog = BlogFactory::createOneWithPrimaryLanguage(['subdomain' => 'testblog', 'hosting_at' => BlogHostingAt::SUBDOMAIN]);
+        RouteFactory::createDefaultsFor($blog);
+        ThemeFileFactory::createIndexTwig($blog, '<html><body><h1>Hello World</h1></body></html>');
+
+        $response = $this->call('testblog.hyvorblogs.io', '/');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('noindex', $response->headers->get('X-Robots-Tag'));
+
+        $content = $response->getContent();
+        $this->assertNotFalse($content);
+        $this->assertStringContainsString('<h1>Hello World</h1>', $content);
+        $this->assertStringContainsString('id="' . TrialDecorator::BANNER_ID . '"', $content);
+        $this->assertStringContainsString('hidden from search engines', $content);
+        $this->assertStringContainsString('href="https://blogs.hyvor.com/console/billing"', $content);
+
+        // injected inside the body
+        $this->assertStringEndsWith('</body></html>', $content);
+        $this->assertLessThan(
+            strpos($content, '</body>'),
+            strpos($content, TrialDecorator::BANNER_ID)
+        );
+    }
+
+    public function test_trial_blog_non_html_is_noindex_without_banner(): void
+    {
+        $this->setTrialLicense();
+
+        $blog = BlogFactory::createOneWithPrimaryLanguage(['subdomain' => 'testblog', 'hosting_at' => BlogHostingAt::SUBDOMAIN]);
+        RouteFactory::createDefaultsFor($blog);
+
+        $response = $this->call('testblog.hyvorblogs.io', '/robots.txt');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('noindex', $response->headers->get('X-Robots-Tag'));
+        $this->assertStringNotContainsString(TrialDecorator::BANNER_ID, (string) $response->getContent());
+    }
+
+    public function test_paid_blog_is_indexable_without_banner(): void
+    {
+        $blog = BlogFactory::createOneWithPrimaryLanguage(['subdomain' => 'testblog', 'hosting_at' => BlogHostingAt::SUBDOMAIN]);
+        RouteFactory::createDefaultsFor($blog);
+        ThemeFileFactory::createIndexTwig($blog, '<html><body><h1>Hello World</h1></body></html>');
+
+        $response = $this->call('testblog.hyvorblogs.io', '/');
+        $this->assertResponseIsSuccessful();
+        $this->assertNull($response->headers->get('X-Robots-Tag'));
+        $this->assertStringNotContainsString(TrialDecorator::BANNER_ID, (string) $response->getContent());
     }
 
     public function test_redirects_if_not_hosted_at_subdomain(): void

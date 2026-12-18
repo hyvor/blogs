@@ -5,7 +5,9 @@ namespace App\Service\Billing;
 use App\Entity\Blog;
 use Hyvor\Internal\Billing\BillingInterface;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
+use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
 use Hyvor\Internal\Bundle\Comms\Exception\CommsApiFailedException;
+use Hyvor\Internal\InternalConfig;
 use Psr\Cache\CacheItemPoolInterface;
 
 class LicenseService
@@ -14,6 +16,7 @@ class LicenseService
     public function __construct(
         private BillingInterface $billing,
         private CacheItemPoolInterface $cache,
+        private InternalConfig $internalConfig,
     ) {}
 
     /**
@@ -66,6 +69,19 @@ class LicenseService
         return $license;
     }
 
+    public function isBlogOnTrial(Blog $blog): bool
+    {
+        if (!$this->internalConfig->getDeployment()->isCloud()) {
+            return false;
+        }
+
+        try {
+            return $this->getCachedLicenseForBlog($blog)->type === ResolvedLicenseType::TRIAL;
+        } catch (FailedToGetLicenseException) {
+            return false;
+        }
+    }
+
     private function getLicenseCacheKey(int $organizationId): string
     {
         return 'license_' . $organizationId;
@@ -75,6 +91,4 @@ class LicenseService
     {
         $this->cache->deleteItem($this->getLicenseCacheKey($organizationId));
     }
-
-
 }

@@ -10,6 +10,8 @@ use App\Service\Cache\BlogCacheService;
 use App\Service\Delivery\DeliveryService;
 use App\Service\Delivery\Dto\DeliveryResponse;
 use App\Service\Delivery\PathMatcher;
+use App\Service\Delivery\TrialDecorator;
+use Hyvor\Internal\InternalConfig;
 use App\Tests\Case\ApiTestCase;
 use App\Tests\Factory\ApiKeyFactory;
 use App\Tests\Factory\BlogFactory;
@@ -32,6 +34,8 @@ class DeliveryApiEndpointTest extends ApiTestCase
         $this->getContainer()->set(DeliveryService::class, new DeliveryService(
             $this->getService(PathMatcher::class),
             $this->getService(BlogCacheService::class),
+            $this->getService(TrialDecorator::class),
+            $this->getService(InternalConfig::class),
             debug: false, // force
         ));
     }
