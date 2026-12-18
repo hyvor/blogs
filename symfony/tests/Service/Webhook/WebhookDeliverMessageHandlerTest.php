@@ -12,6 +12,7 @@ use App\Tests\Factory\WebhookDeliveryFactory;
 use App\Tests\Factory\WebhookFactory;
 use Hyvor\Internal\Bundle\Testing\KernelTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
@@ -23,13 +24,18 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 #[CoversClass(WebhookDeliverMessage::class)]
 class WebhookDeliverMessageHandlerTest extends KernelTestCase
 {
+    /**
+     * Uses the container-wired handler, so requests go through the
+     * NoPrivateNetworkHttpClient decorator, with the given client as the transport.
+     */
     private function handler(HttpClientInterface $httpClient): WebhookDeliverMessageHandler
     {
-        $service = new WebhookDeliveryService($this->getService(\Doctrine\ORM\EntityManagerInterface::class), $httpClient);
-        return new WebhookDeliverMessageHandler($this->getService(\Doctrine\ORM\EntityManagerInterface::class), $service);
+        $this->getContainer()->set(HttpClientInterface::class, $httpClient);
+        return $this->getService(WebhookDeliverMessageHandler::class);
     }
 
-    private function makeDelivery(string $url = 'https://example.com/hook'): \App\Entity\WebhookDelivery
+    // public IP literal: NoPrivateNetworkHttpClient skips DNS resolution for IPs, so tests stay offline
+    private function makeDelivery(string $url = 'https://93.184.215.14/hook'): \App\Entity\WebhookDelivery
     {
         $blog = BlogFactory::createOne();
         $webhook = WebhookFactory::createOne([
@@ -140,5 +146,58 @@ class WebhookDeliverMessageHandlerTest extends KernelTestCase
         }
 
         $this->fail('Expected RecoverableMessageHandlingException');
+    }
+
+    #[TestWith(['http://127.0.0.1/hook'])]
+    #[TestWith(['http://10.0.0.5:8080/hook'])]
+    #[TestWith(['http://192.168.1.1/hook'])]
+    #[TestWith(['http://169.254.169.254/latest/meta-data'])]
+    #[TestWith(['http://[::1]/hook'])]
+    #[TestWith(['http://localhost/hook'])]
+    public function test_delivery_to_private_network_is_blocked(string $url): void
+    {
+        $delivery = $this->makeDelivery($url);
+
+        $http = new MockHttpClient(new MockResponse('OK', ['http_code' => 200]));
+        $handler = $this->handler($http);
+
+        try {
+            $handler(new WebhookDeliverMessage($delivery->getId()));
+            $this->fail('Expected RecoverableMessageHandlingException');
+        } catch (RecoverableMessageHandlingException) {
+            $this->getService(\Doctrine\ORM\EntityManagerInterface::class)->refresh($delivery);
+            $this->assertSame(WebhookDeliveryStatus::RETRYING, $delivery->getStatus());
+            $this->assertSame(1, $delivery->getTryCount());
+            $this->assertNull($delivery->getHttpStatus());
+            $this->assertStringContainsString('is blocked', (string)$delivery->getResponse());
+        }
+
+        // request never reached the transport
+        $this->assertSame(0, $http->getRequestsCount());
+    }
+
+    public function test_redirect_to_private_network_is_blocked(): void
+    {
+        $delivery = $this->makeDelivery();
+
+        $redirect = new MockResponse('', [
+            'http_code' => 302,
+            'response_headers' => ['Location' => 'http://127.0.0.1/internal'],
+        ]);
+        $http = new MockHttpClient([$redirect, new MockResponse('secret', ['http_code' => 200])]);
+        $handler = $this->handler($http);
+
+        try {
+            $handler(new WebhookDeliverMessage($delivery->getId()));
+            $this->fail('Expected RecoverableMessageHandlingException');
+        } catch (RecoverableMessageHandlingException) {
+            // the redirect is not followed: the 3xx is recorded as a failed delivery
+            $this->getService(\Doctrine\ORM\EntityManagerInterface::class)->refresh($delivery);
+            $this->assertSame(WebhookDeliveryStatus::RETRYING, $delivery->getStatus());
+            $this->assertSame(302, $delivery->getHttpStatus());
+        }
+
+        // only the initial request was sent; the private redirect target was never requested
+        $this->assertSame(1, $http->getRequestsCount());
     }
 }
