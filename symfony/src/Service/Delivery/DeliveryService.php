@@ -7,6 +7,7 @@ use App\Entity\Enum\BlogType;
 use App\Service\Cache\BlogCacheService;
 use App\Service\Delivery\Dto\DeliveryResponse;
 use App\Service\Delivery\Dto\DeliveryResponseType;
+use Hyvor\Internal\InternalConfig;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,8 @@ class DeliveryService
     public function __construct(
         private PathMatcher $pathMatcher,
         private BlogCacheService $blogCacheService,
+        private TrialDecorator $trialDecorator,
+        private InternalConfig $internalConfig,
         #[Autowire('%kernel.debug%')]
         private bool $debug = false,
     ) {}
@@ -28,13 +31,13 @@ class DeliveryService
 
         $useCache = $blog->getType() === BlogType::DEFAULT && !$this->debug;
 
-         if ($useCache) {
-             $cached = $this->blogCacheService->getResponse($blog, $path);
-             if ($cached !== null) {
+        if ($useCache) {
+            $cached = $this->blogCacheService->getResponse($blog, $path);
+            if ($cached !== null) {
                 $cached->setFromCache(true);
                 return $cached;
-             }
-         }
+            }
+        }
 
         $response = $this->pathMatcher->match($blog, $path);
 
@@ -65,6 +68,10 @@ class DeliveryService
         }
 
         $response->headers->set('X-HB-Cache', $deliveryResponse->isFromCache() ? 'HIT' : 'MISS');
+
+        if ($this->internalConfig->getDeployment()->isCloud()) {
+            $this->trialDecorator->decorate($blog, $response);
+        }
 
         return $response;
     }

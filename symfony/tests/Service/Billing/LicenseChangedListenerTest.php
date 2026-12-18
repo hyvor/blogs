@@ -82,7 +82,7 @@ class LicenseChangedListenerTest extends KernelTestCase
     /**
      * @throws \App\Service\Billing\FailedToGetLicenseException
      */
-    public function test_does_not_clear_caches_when_branding_unchanged(): void
+    public function test_clears_only_license_cache_when_branding_unchanged(): void
     {
         $blog = BlogFactory::createOne(['organization_id' => 1]);
 
@@ -92,8 +92,10 @@ class LicenseChangedListenerTest extends KernelTestCase
         $this->billing()->setLicenses([1 => $oldLicense]);
 
         // seed the license cache
-        $cached = $this->licenseService()->getCachedLicenseForBlog($blog);
+        $this->licenseService()->getCachedLicenseForBlog($blog);
+        $this->assertTrue($this->licenseService()->isBlogOnTrial($blog));
 
+        // trial -> subscription, same branding
         $newBlogsLicense = BlogsLicense::trial();
         $newBlogsLicense->noBranding = false;
         $newLicense = new ResolvedLicense(ResolvedLicenseType::SUBSCRIPTION, $newBlogsLicense);
@@ -106,12 +108,28 @@ class LicenseChangedListenerTest extends KernelTestCase
             $newLicense
         ));
 
-        // license cache was NOT cleared, so the stale (old, TRIAL) cached license is still returned
-        $result = $this->licenseService()->getCachedLicenseForBlog($blog);
-        $this->assertEquals($cached, $result);
-        $this->assertSame(ResolvedLicenseType::TRIAL, $result->type);
+        // license cache was cleared: the blog is no longer on trial (noindex + banner removed)
+        $this->assertSame($newLicense, $this->licenseService()->getCachedLicenseForBlog($blog));
+        $this->assertFalse($this->licenseService()->isBlogOnTrial($blog));
 
+        // template caches are kept, since branding did not change
         $this->getEd()->assertNotDispatched(CacheClearTemplatesEvent::class);
+    }
+
+    public function test_clears_template_cache_when_license_expires_or_restores(): void
+    {
+        BlogFactory::createOne(['organization_id' => 1]);
+
+        $trial = new ResolvedLicense(ResolvedLicenseType::TRIAL, BlogsLicense::trial());
+        $expired = new ResolvedLicense(ResolvedLicenseType::EXPIRED, null);
+
+        // trial (branding shown) -> expired (no license, branding not shown)
+        $this->getEd()->dispatch(new LicenseChanged(1, Component::BLOGS, $trial, $expired));
+        $this->getEd()->assertDispatchedCount(CacheClearTemplatesEvent::class, 1);
+
+        // expired -> trial
+        $this->getEd()->dispatch(new LicenseChanged(1, Component::BLOGS, $expired, $trial));
+        $this->getEd()->assertDispatchedCount(CacheClearTemplatesEvent::class, 2);
     }
 
 }

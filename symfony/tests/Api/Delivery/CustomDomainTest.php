@@ -4,6 +4,7 @@ namespace App\Tests\Api\Delivery;
 
 use App\Api\Delivery\CustomDomainController;
 use App\Entity\Enum\BlogHostingAt;
+use App\Service\Delivery\TrialDecorator;
 use App\Service\Hosting\CustomDomain\CustomDomainService;
 use App\Tests\Case\ApiTestCase;
 use App\Tests\Factory\BlogFactory;
@@ -21,6 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 #[CoversClass(CustomDomainController::class)]
 #[CoversClass(CustomDomainService::class)]
+#[CoversClass(TrialDecorator::class)]
 class CustomDomainTest extends ApiTestCase
 {
 
@@ -166,6 +168,37 @@ class CustomDomainTest extends ApiTestCase
         $content = $response->getContent();
         $this->assertNotFalse($content);
         $this->assertStringContainsString('<h1>Hello World</h1>', $content);
+    }
+
+    public function test_trial_blog_is_noindex_and_shows_banner(): void
+    {
+        $this->billing()->setLicenses(
+            /** @param int[] $ids */
+            fn(array $ids) => array_fill_keys(
+                $ids,
+                new ResolvedLicense(ResolvedLicenseType::TRIAL, BlogsLicense::trial())
+            )
+        );
+
+        $blog = BlogFactory::createOneWithPrimaryLanguage([
+            'hosting_at' => BlogHostingAt::SUBDOMAIN,
+        ]);
+        $customDomain = CustomDomainFactory::createActiveFor($blog, 'ishini.io');
+        $blog->setCustomDomain($customDomain);
+        $this->getEm()->flush();
+        RouteFactory::createDefaultsFor($blog);
+        ThemeFileFactory::createIndexTwig($blog, '<h1>Hello World</h1>');
+
+        $response = $this->call('ishini.io', '/');
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertSame('noindex', $response->headers->get('X-Robots-Tag'));
+        $content = $response->getContent();
+        $this->assertNotFalse($content);
+        $this->assertStringContainsString('<h1>Hello World</h1>', $content);
+        // no </body>: appended at the end
+        $this->assertStringContainsString('id="' . TrialDecorator::BANNER_ID . '"', $content);
+        $this->assertStringContainsString('https://blogs.hyvor.com/console/billing', $content);
     }
 
     public function test_for_unknown_acme_token(): void

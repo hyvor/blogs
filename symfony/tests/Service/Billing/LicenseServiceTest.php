@@ -90,4 +90,50 @@ class LicenseServiceTest extends KernelTestCase
         $this->service()->getCachedLicenseForBlog($blog);
     }
 
+    // -----------------------------------------------------------------------
+    // isBlogOnTrial
+    // -----------------------------------------------------------------------
+
+    public function test_is_blog_on_trial(): void
+    {
+        $blog = BlogFactory::createOne(['organization_id' => 1]);
+
+        $this->getService(BillingFake::class)->setLicenses([
+            1 => new ResolvedLicense(ResolvedLicenseType::TRIAL, BlogsLicense::trial()),
+        ]);
+
+        $this->assertTrue($this->service()->isBlogOnTrial($blog));
+    }
+
+    public function test_is_not_on_trial_with_subscription(): void
+    {
+        $blog = BlogFactory::createOne(['organization_id' => 1]);
+
+        $this->getService(BillingFake::class)->setLicenses([
+            1 => new ResolvedLicense(ResolvedLicenseType::SUBSCRIPTION, BlogsLicense::trial()),
+        ]);
+
+        $this->assertFalse($this->service()->isBlogOnTrial($blog));
+    }
+
+    public function test_is_not_on_trial_when_license_cannot_be_resolved(): void
+    {
+        $blog = BlogFactory::createOne(['organization_id' => null]);
+
+        $this->assertFalse($this->service()->isBlogOnTrial($blog));
+    }
+
+    public function test_is_never_on_trial_on_prem(): void
+    {
+        $this->setEnvVar('DEPLOYMENT', 'on-prem');
+
+        $blog = BlogFactory::createOne(['organization_id' => 1]);
+
+        $this->getService(BillingFake::class)->setLicenses([
+            1 => new ResolvedLicense(ResolvedLicenseType::TRIAL, BlogsLicense::trial()),
+        ]);
+
+        $this->assertFalse($this->service()->isBlogOnTrial($blog));
+    }
+
 }

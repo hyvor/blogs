@@ -16,20 +16,20 @@
 # the main app
 :80 {
 
-    @subdomain {
-        host *.hyvorblogs.localhost
-    }
-
-    handle @subdomain {
-        import handle_php subdomain
-    }
-
     @customdomain {
         host custom-domain.localhost
     }
 
     handle @customdomain {
         import handle_php customdomain
+    }
+
+    @subdomain {
+        host *.hyvorblogs-{$COMPONENT_INSTANCE:blogs}.localhost
+    }
+
+    handle @subdomain {
+        import handle_php subdomain
     }
 
     handle {

@@ -15,12 +15,10 @@
 	import {
 		addToBlogList,
 		blogListStore,
-		hasPaymentMethodStore,
 		orgLimitsStore,
 		orgUsageStore,
 		resolvedLicenseStore
 	} from '../lib/stores';
-	import CardRequired from './CardRequired.svelte';
 	import BlogLimitReached from './BlogLimitReached.svelte';
 	import { createBlog, getSubdomainAvailable } from '../lib/actions/blogActions';
 	import type { BlogList } from '../lib/types';
@@ -35,8 +33,6 @@
 
 	let { dev = false }: Props = $props();
 
-	const cardRequired = $derived($hasPaymentMethodStore === false);
-
 	const blogLimitReached = $derived(
 		!dev &&
 			getConfig().deployment === 'cloud' &&
@@ -44,10 +40,6 @@
 			$orgLimitsStore.blogs >= 0 &&
 			$orgLimitsStore.blogs_used >= $orgLimitsStore.blogs
 	);
-
-	let cardRequiredComponent: CardRequired | undefined = $state();
-	let cardCanSubmit = $state(false);
-	let cardBusy = $state(false);
 
 	let name = $state('');
 	let subdomain = $state('');
@@ -119,11 +111,6 @@
 	}
 
 	async function handleCreate() {
-		if (cardRequired) {
-			await cardRequiredComponent?.submit();
-			return false;
-		}
-
 		if (blogLimitReached) {
 			return false;
 		}
@@ -172,100 +159,90 @@
 
 <ResourceCreator
 	title="Start a blog"
-	resourceTitle={cardRequired ? 'Billing Details' : 'Blog'}
-	cta={cardRequired ? 'Continue' : 'Create Blog'}
+	resourceTitle="Blog"
+	cta="Create Blog"
 	onback={handleBack}
 	oncreate={handleCreate}
-	ctaDisabled={cardRequired
-		? !cardCanSubmit || cardBusy
-		: blogLimitReached || name.trim() === '' || subdomain.trim() === ''}
+	ctaDisabled={blogLimitReached || name.trim() === '' || subdomain.trim() === ''}
 >
-	{#if cardRequired}
-		<CardRequired
-			bind:this={cardRequiredComponent}
-			bind:canSubmit={cardCanSubmit}
-			bind:busy={cardBusy}
-		/>
-	{:else}
-		{#if blogLimitReached}
-			<BlogLimitReached />
-		{/if}
+	{#if blogLimitReached}
+		<BlogLimitReached />
+	{/if}
 
-		{#if dev}
-			<div style="margin-bottom:20px;">
-				<Callout type="warning">
-					{#snippet icon()}
-						<IconExclamationCircle />
-					{/snippet}
-					{#snippet title()}
-						<div>Development Blog</div>
-					{/snippet}
-					<div>
-						You are creating a development blog, which can only be used for theme development. Click <Link
-							href="/console/new">here</Link
-						> to create a production blog.
-					</div>
-				</Callout>
-			</div>
-		{/if}
+	{#if dev}
+		<div style="margin-bottom:20px;">
+			<Callout type="warning">
+				{#snippet icon()}
+					<IconExclamationCircle />
+				{/snippet}
+				{#snippet title()}
+					<div>Development Blog</div>
+				{/snippet}
+				<div>
+					You are creating a development blog, which can only be used for theme development. Click <Link
+						href="/console/new">here</Link
+					> to create a production blog.
+				</div>
+			</Callout>
+		</div>
+	{/if}
 
+	<SplitControl
+		label={i18n.t('console.common.name')}
+		caption="A name for your blog"
+		noHorizonalPadding
+	>
+		<FormControl>
+			<TextInput
+				block
+				bind:value={name}
+				oninput={handleNameInput}
+				maxlength={50}
+				state={nameError ? 'error' : undefined}
+				autofocus
+			/>
+
+			{#if nameError}
+				<Validation state="error">
+					{nameError}
+				</Validation>
+			{/if}
+		</FormControl>
+	</SplitControl>
+
+	{#if !dev}
 		<SplitControl
-			label={i18n.t('console.common.name')}
-			caption="A name for your blog"
+			label={i18n.t('console.settings.hosting.subdomain')}
+			caption="Only a-z, 0-9, and hyphens (-)"
 			noHorizonalPadding
 		>
 			<FormControl>
 				<TextInput
 					block
-					bind:value={name}
-					oninput={handleNameInput}
+					bind:value={subdomain}
+					oninput={handleSubdomainInput}
 					maxlength={50}
-					state={nameError ? 'error' : undefined}
-					autofocus
-				/>
+					state={subdomainError ? 'error' : subdomainSuccess ? 'success' : undefined}
+				>
+					{#snippet end()}
+						{#if getConfig().deployment === 'cloud'}
+							.hyvorblogs.io
+						{/if}
+					{/snippet}
+				</TextInput>
 
-				{#if nameError}
+				{#if subdomainError}
 					<Validation state="error">
-						{nameError}
+						{subdomainError}
+					</Validation>
+				{/if}
+
+				{#if subdomainSuccess}
+					<Validation state="success">
+						{subdomainSuccess}
 					</Validation>
 				{/if}
 			</FormControl>
 		</SplitControl>
-
-		{#if !dev}
-			<SplitControl
-				label={i18n.t('console.settings.hosting.subdomain')}
-				caption="Only a-z, 0-9, and hyphens (-)"
-				noHorizonalPadding
-			>
-				<FormControl>
-					<TextInput
-						block
-						bind:value={subdomain}
-						oninput={handleSubdomainInput}
-						maxlength={50}
-						state={subdomainError ? 'error' : subdomainSuccess ? 'success' : undefined}
-					>
-						{#snippet end()}
-							{#if getConfig().deployment === 'cloud'}
-								.hyvorblogs.io
-							{/if}
-						{/snippet}
-					</TextInput>
-
-					{#if subdomainError}
-						<Validation state="error">
-							{subdomainError}
-						</Validation>
-					{/if}
-
-					{#if subdomainSuccess}
-						<Validation state="success">
-							{subdomainSuccess}
-						</Validation>
-					{/if}
-				</FormControl>
-			</SplitControl>
-		{/if}
 	{/if}
 </ResourceCreator>
