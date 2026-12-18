@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "23004c1f98bb147be4b210588be9097a",
+    "content-hash": "c89506d34595b50e8146ccf62fcea169",
     "packages": [
         {
             "name": "async-aws/core",
@@ -1943,16 +1943,16 @@
         },
         {
             "name": "hyvor/internal",
-            "version": "4.1.23",
+            "version": "4.1.25",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hyvor/internal.git",
-                "reference": "ef76d77f7c9f172ae15b311f353498e0c012a73c"
+                "reference": "e9564d3e1b45c2e6c797abb880ebc2d13917092d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hyvor/internal/zipball/ef76d77f7c9f172ae15b311f353498e0c012a73c",
-                "reference": "ef76d77f7c9f172ae15b311f353498e0c012a73c",
+                "url": "https://api.github.com/repos/hyvor/internal/zipball/e9564d3e1b45c2e6c797abb880ebc2d13917092d",
+                "reference": "e9564d3e1b45c2e6c797abb880ebc2d13917092d",
                 "shasum": ""
             },
             "require": {
@@ -2016,10 +2016,10 @@
             "description": "Internal Package for HYVOR Applications",
             "support": {
                 "issues": "https://github.com/hyvor/internal/issues",
-                "source": "https://github.com/hyvor/internal/tree/4.1.23"
+                "source": "https://github.com/hyvor/internal/tree/4.1.25"
             },
-            "time": "2026-12-11T10:06:46+00:00",
-            "published-time": "2026-12-11T11:27:14+00:00"
+            "time": "2026-12-18T02:18:24+00:00",
+            "published-time": "2026-12-18T02:19:07+00:00"
         },
         {
             "name": "hyvor/php-svg-icons",
