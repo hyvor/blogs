@@ -2,7 +2,7 @@
 # Alias for deppendencies
 FROM node:26-alpine AS node
 FROM composer:2.11.4 AS composer
-FROM dunglas/frankenphp:1.14.1-php8.5 AS frankenphp
+FROM dunglas/frankenphp:1.14.2-php8.5.14 AS frankenphp
 
 ###################################################
 ################  FRONTEND STAGES  ################
