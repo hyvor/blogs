@@ -14,7 +14,6 @@ use App\Service\Blog\BlogService;
 use App\Service\Theme\Exception\ThemeImportException;
 use App\Service\User\Exception\HyvorUserNotFoundException;
 use App\Service\User\UserService;
-use Hyvor\Internal\Auth\AuthInterface;
 use Hyvor\Internal\Billing\BillingInterface;
 use Hyvor\Internal\Billing\License\BlogsLicense;
 use Hyvor\Internal\Bundle\Comms\Exception\CommsApiFailedException;
@@ -40,7 +39,6 @@ class BlogsController
         private BillingInterface $billing,
         private UsageService $usageService,
         private InternalConfig $internalConfig,
-        private AuthInterface $auth,
     ) {}
 
     /**
@@ -66,16 +64,6 @@ class BlogsController
         $org = $this->authListener->getOrganization();
 
         $subdomain = $input->subdomain;
-
-        if ($this->internalConfig->getDeployment()->isCloud()) {
-            $organization = $this->auth->organizations([$org->id], includeBillingInfo: true)[$org->id] ?? null;
-
-            if ($organization === null || !$organization->hasPaymentMethod()) {
-                throw new UnprocessableEntityHttpException(
-                    'A payment method is required to create a blog. Please add a card and try again.',
-                );
-            }
-        }
 
         if ($input->is_dev) {
             $subdomain = 'dev-' . Uuid::v4();

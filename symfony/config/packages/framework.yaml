@@ -15,5 +15,8 @@ framework:
 when@test:
     framework:
         test: true
+        # debug mode adds X-Robots-Tag: noindex to all responses by default.
+        # disabled so that tests can assert the trial noindex (see TrialDecorator)
+        disallow_search_engine_index: false
         session:
             storage_factory_id: session.storage.factory.mock_file
