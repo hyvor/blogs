@@ -26,9 +26,9 @@ class TwigSandboxPolicyTest extends KernelTestCase
      */
     private const array THEME_DENIED = [
         'tags' => ['autoescape', 'deprecated', 'flush', 'guard', 'types'],
-        'filters' => ['convert_encoding', 'format_*_number', 'format_list', 'invoke', 'shuffle', 'spaceless', 'u'],
+        'filters' => ['convert_encoding', 'format_*_number', 'format_list', 'invoke', 'spaceless', 'u'],
         'functions' => [
-            'attribute', 'collate', 'constant', 'country_names', 'country_timezones', 'currency_names', 'enum',
+            'collate', 'constant', 'country_names', 'country_timezones', 'currency_names', 'enum',
             'enum_cases', 'include_only', 'language_names', 'locale_names', 'script_names', 'source',
             'timezone_names',
         ],
@@ -45,7 +45,7 @@ class TwigSandboxPolicyTest extends KernelTestCase
         ],
         'filters' => [
             'abs', 'batch', 'capitalize', 'column', 'convert_encoding', 'date_modify', 'filter', 'find', 'first',
-            'format', 'invoke', 'join', 'keys', 'last', 'length', 'lower', 'map', 'merge', 'nl2br',
+            'format', 'invoke', 'keys', 'last', 'lower', 'merge', 'nl2br',
             'number_format', 'reduce', 'replace', 'reverse', 'round', 'shuffle', 'slice', 'sort', 'spaceless',
             'split', 'striptags', 'title', 'trim', 'upper',
         ],
@@ -64,7 +64,7 @@ class TwigSandboxPolicyTest extends KernelTestCase
     private const array NEVER_ALLOWED = [
         'tags' => ['guard', 'sandbox'],
         'filters' => [],
-        'functions' => ['constant', 'enum', 'enum_cases', 'attribute', 'source', 'template_from_string', 'dump'],
+        'functions' => ['constant', 'enum', 'enum_cases', 'source', 'template_from_string', 'dump'],
         'tests' => ['constant'],
     ];
 

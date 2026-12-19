@@ -84,9 +84,10 @@ final class TwigSandboxPolicy
         'filter',
         'reduce',
         'find',
+        'shuffle',
         // property reads on objects are checked against the policy in sandbox mode (and templates only get arrays)
         'column',
-        // NOT (unused by themes): invoke, shuffle
+        // NOT: invoke (calls its input as a callable)
 
         // twig/string-extra
         'slug',
@@ -130,7 +131,8 @@ final class TwigSandboxPolicy
         'min',
         'random',
         'range', // required by the `..` operator
-        // NOT: attribute, constant, enum, enum_cases, source, include_only, template_from_string, dump
+        'attribute',
+        // NOT: constant, enum, enum_cases, source, include_only, template_from_string, dump
 
         // hyvor blogs (TwigExtensions)
         'data',
@@ -167,6 +169,9 @@ final class TwigSandboxPolicy
         'default',
         'url_encode',
         'json_encode',
+        'length',
+        'join',
+        'map',
     ];
 
     public const array MINIMAL_FUNCTIONS = [];

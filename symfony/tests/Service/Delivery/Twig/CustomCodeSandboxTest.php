@@ -62,8 +62,8 @@ class CustomCodeSandboxTest extends KernelTestCase
         $response = $this->getService(PathMatcher::class)->match($blog, '/' . $variant->getSlug());
 
         $this->assertSame(500, $response->status);
-        // rejected by the minimal policy (custom code)
-        $this->assertStringContainsString('is not allowed', (string)$response->content);
+        // map is allowed in custom code, but the sandbox only accepts arrow functions (no string callables)
+        $this->assertStringContainsString('must be a Closure in sandbox mode', (string)$response->content);
     }
 
     public function test_custom_code_twig_variables_still_work(): void

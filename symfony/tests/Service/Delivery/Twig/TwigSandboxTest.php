@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Twig\Error\Error;
 use Twig\Error\RuntimeError;
+use Twig\Sandbox\SecurityError;
 
 /**
  * SECURITY: templates are written by untrusted users. Themes (admins) use the theme policy;
@@ -96,7 +97,6 @@ class TwigSandboxTest extends KernelTestCase
             'constant test' => ["{{ 'x' is constant('PHP_VERSION') ? 'y' }}"],
             'enum' => ["{{ enum('App\\\\Entity\\\\Enum\\\\UserRole').ADMIN }}"],
             'enum_cases' => ["{{ enum_cases('App\\\\Entity\\\\Enum\\\\UserRole')|length }}"],
-            'attribute' => ["{{ attribute(_blog, 'subdomain') }}"],
             'source' => ["{{ source('index.twig') }}"],
             'template_from_string' => ["{{ include(template_from_string(\"{{ ['CANARY']|map('touch')|join }}\")) }}"],
             'dump' => ['{{ dump() }}'],
@@ -173,7 +173,6 @@ class TwigSandboxTest extends KernelTestCase
             'set' => ['{% set a = 1 %}'],
             'range (..)' => ['{% for i in 1..3 %}{{ i }}{% endfor %}'],
             'sort' => ["{{ ['b', 'a']|sort|join }}"],
-            'map' => ["{{ ['a']|map(x => x) }}"],
             'filter' => ["{{ ['a']|filter(x => x) }}"],
             'reduce' => ["{{ [1]|reduce((c, x) => c + x) }}"],
             'find' => ["{{ ['a']|find(x => x) }}"],
@@ -297,6 +296,50 @@ class TwigSandboxTest extends KernelTestCase
         );
 
         $this->assertSame('A,B,C|b,c|40|20|b,c,a|a,b,c|ny', $output);
+    }
+
+    public function test_map_rejects_string_callables_in_minimal_and_custom_code(): void
+    {
+        // map is allowed in the minimal policy: the sandbox's Closure check must still apply there
+        foreach (['minimal', 'customCode'] as $renderer) {
+            try {
+                $this->$renderer($this->payload("{{ ['CANARY']|map('touch')|join }}"));
+                $this->fail("map accepted a string callable in $renderer");
+            } catch (RuntimeError $e) {
+                $this->assertStringContainsString('must be a Closure in sandbox mode', $e->getMessage(), $renderer);
+            }
+        }
+    }
+
+    public function test_minimal_higher_order_and_list_filters_work(): void
+    {
+        $template = "{{ tags|length }}|{{ tags|join(', ') }}|{{ tags|map(t => '#' ~ t)|join(' ') }}";
+        $vars = ['tags' => ['a', 'b']];
+
+        $this->assertSame('2|a, b|#a #b', $this->minimal($template, $vars));
+        $this->assertSame('2|a, b|#a #b', $this->theme('{{ code | custom_code }}', ['code' => $template] + $vars));
+    }
+
+    public function test_attribute_function_behaves_like_dot_notation(): void
+    {
+        $output = $this->theme(
+            "{{ attribute(_blog, 'subdomain') }}|{{ attribute(items, key) }}|{{ attribute(items, 'missing')|default('d') }}",
+            ['items' => ['k' => 'v'], 'key' => 'k']
+        );
+        $this->assertSame('none|v|d', $output);
+    }
+
+    public function test_attribute_function_cannot_call_disallowed_methods(): void
+    {
+        // slug returns a Symfony string object: only __toString is allowed on it
+        $this->expectException(SecurityError::class);
+        $this->theme("{{ attribute('a b'|slug, 'upper') }}");
+    }
+
+    public function test_shuffle_works_in_theme(): void
+    {
+        $output = $this->theme("{{ ['a', 'b', 'c']|shuffle|sort|join(',') }}");
+        $this->assertSame('a,b,c', $output);
     }
 
     public function test_sort_rejects_string_callables_in_theme(): void

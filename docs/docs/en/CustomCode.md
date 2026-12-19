@@ -57,7 +57,7 @@ Custom code can print [theme variables](/docs/themes-templates#variables) of the
 For security, custom code is rendered in a sandbox that only allows a small subset of Twig:
 
 - **Tags:** `if` and `for`
-- **Filters:** `escape` (or `e`), `raw`, `date`, `default`, `url_encode`, `json_encode`
+- **Filters:** `escape` (or `e`), `raw`, `date`, `default`, `url_encode`, `json_encode`, `length`, `join`, `map`.
 - **Tests:** `defined`, `empty`, `null`, `even`, `odd`, `iterable`, `divisible by`, `same as`
 
 Everything else, including other Twig tags, filters, functions, and the theme helpers (like `data()`, `lang`, `asset`, `include`, and `set`), is not available. If your custom code uses something that is not allowed, the page shows a rendering error. If you need more, [edit your theme](/docs/themes#editing) instead.
