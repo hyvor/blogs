@@ -77,21 +77,21 @@ in a better way in search results.
 
 ```html
 <script type="application/ld+json">
-	{
-		"@context": "https://schema.org",
-		"@type": "BlogPosting",
-		"headline": "How to start a blog",
-		"datePublished": "2024-01-01T00:00:00Z",
-		"dateModified": "2024-01-01T00:00:00Z",
-		"author": [
-			{
-				"type": "@Person",
-				"name": "John Doe",
-				"url": "https://blog.hyvorblogs.io/author/john-doe"
-			}
-		],
-		"image": ["https://blog.hyvorblogs.io/media/how-to-start-a-blog.png"]
-	}
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "How to start a blog",
+    "datePublished": "2024-01-01T00:00:00Z",
+    "dateModified": "2024-01-01T00:00:00Z",
+    "author": [
+      {
+        "type": "@Person",
+        "name": "John Doe",
+        "url": "https://blog.hyvorblogs.io/author/john-doe"
+      }
+    ],
+    "image": ["https://blog.hyvorblogs.io/media/how-to-start-a-blog.png"]
+  }
 </script>
 ```
 
@@ -137,8 +137,9 @@ Default robots.txt file is as follows:
 - `Disallow: /p/` - prevents crawlers from accessing /p/ routes (post preview pages).
 
 You can update your robots.txt file in **Settings → SEO → Robots.txt**. You
-can also use [theme variables](/docs/themes-templates#variables) there (ex:
-`{{ _blog.base_url }}` in the default robots.txt file).
+can also use the `_blog` [theme variable](/docs/themes-templates#variables) there (ex:
+`{{ _blog.base_url }}` in the default robots.txt file). Robots.txt supports the same
+[limited set of Twig](/docs/custom-code#twig) as custom code.
 
 <h2 id="sitemap">Sitemap</h2>
 
@@ -151,9 +152,9 @@ Sitemap index format:
 ```html
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-	<sitemap><loc>https://blog.hyvorblogs.io/sitemap-pages.xml</loc></sitemap>
-	<sitemap><loc>https://blog.hyvorblogs.io/sitemap-posts-1.xml</loc></sitemap>
-	<sitemap><loc>https://blog.hyvorblogs.io/sitemap-posts-2.xml</loc></sitemap>
+  <sitemap><loc>https://blog.hyvorblogs.io/sitemap-pages.xml</loc></sitemap>
+  <sitemap><loc>https://blog.hyvorblogs.io/sitemap-posts-1.xml</loc></sitemap>
+  <sitemap><loc>https://blog.hyvorblogs.io/sitemap-posts-2.xml</loc></sitemap>
 </sitemapindex>
 ```
 
@@ -169,20 +170,30 @@ Here is an example `sitemap-posts-[index].xml`.
 ```html
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset
-	xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-	xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
-	xmlns:xhtml="http://www.w3.org/1999/xhtml"
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
-	<url>
-		<loc>https://blog.hyvorblogs.io/hello-world</loc>
+  <url>
+    <loc>https://blog.hyvorblogs.io/hello-world</loc>
 
-		<xhtml:link rel="alternate" hreflang="en" href="https://blog.hyvorblogs.io/hello-world" />
-		<xhtml:link rel="alternate" hreflang="fr" href="https://blog.hyvorblogs.io/fr/hello-world" />
+    <xhtml:link
+      rel="alternate"
+      hreflang="en"
+      href="https://blog.hyvorblogs.io/hello-world"
+    />
+    <xhtml:link
+      rel="alternate"
+      hreflang="fr"
+      href="https://blog.hyvorblogs.io/fr/hello-world"
+    />
 
-		<image:image
-			><image:loc>https://blog.hyvorblogs.io/media/hello-world.png</image:loc></image:image
-		>
-	</url>
+    <image:image
+      ><image:loc
+        >https://blog.hyvorblogs.io/media/hello-world.png</image:loc
+      ></image:image
+    >
+  </url>
 </urlset>
 ```
 

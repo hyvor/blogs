@@ -68,6 +68,7 @@ class TwigExtensions extends AbstractExtension
         private DataApiCaller $dataApiCaller,
         private BlogService $blogService,
         private TwigLanguage $twigLanguage,
+        private MinimalTwigRenderer $minimalTwigRenderer,
     ) {}
 
     /** @return TwigFilter[] */
@@ -80,6 +81,10 @@ class TwigExtensions extends AbstractExtension
             new TwigFilter('lang_by_number', [$this, 'langByNumberFilter'], ['needs_context' => true, 'is_variadic' => true]),
             new TwigFilter('template', [$this, 'templateFilter'], [
                 'needs_environment' => true,
+                'needs_context' => true,
+                'is_safe' => ['html'],
+            ]),
+            new TwigFilter('custom_code', [$this, 'customCodeFilter'], [
                 'needs_context' => true,
                 'is_safe' => ['html'],
             ]),
@@ -182,11 +187,30 @@ class TwigExtensions extends AbstractExtension
     }
 
     /**
+     * For theme developer-given twig code (can be used in themes templates)
+     * They have more Twig features, but still is sandboxed.
+     * 
      * @param RenderContext $context
      */
     public function templateFilter(Environment $env, array $context, string $string): string
     {
         return $env->createTemplate($string)->render($context);
+    }
+
+    /**
+     * End-user written custom code (not theme developer given ones)
+     * They are rendered in a minimal sandboxed Twig environment.
+     *
+     * @param array<string, mixed> $context
+     * @throws Error
+     */
+    public function customCodeFilter(array $context, ?string $code): string
+    {
+        if ($code === null || $code === '') {
+            return '';
+        }
+
+        return $this->minimalTwigRenderer->render($code, $context);
     }
 
     /**
@@ -325,6 +349,10 @@ class TwigExtensions extends AbstractExtension
             throw new Error('Icon name is required for the icon() function');
         }
 
+        if (!preg_match('/^[A-Za-z0-9_-]+$/', $iconName)) {
+            throw new Error("Invalid icon name $iconName");
+        }
+
         try {
             $icon = new Icon($library, $iconName);
             /** @var string */
@@ -361,9 +389,9 @@ class TwigExtensions extends AbstractExtension
         }
 
         return '<script type="application/ld+json">' . "\n" . json_encode(
-                $schema,
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
-            ) . "\n" . '</script>';
+            $schema,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+        ) . "\n" . '</script>';
     }
 
     private function getDateTimeString(int $timestamp): string

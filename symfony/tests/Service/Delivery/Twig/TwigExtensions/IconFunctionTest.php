@@ -17,7 +17,7 @@ class IconFunctionTest extends KernelTestCase
      */
     private function render(string $template, array $context = []): string
     {
-        return trim($this->getService(TwigRendererService::class)->renderString($template, $context));
+        return trim($this->getService(TwigRendererService::class)->renderThemeString($template, $context));
     }
 
     public function test_returns_icons(): void

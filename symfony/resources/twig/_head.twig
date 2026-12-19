@@ -71,15 +71,15 @@
 
 {# Custom Code from blog, post, and tags #}
 {% if _blog.code_head %}
-    {{  _blog.code_head | template }}
+    {{  _blog.code_head | custom_code }}
 {% endif %}
 {% if _post.code_head %}
-    {{ _post.code_head | template }}
+    {{ _post.code_head | custom_code }}
 {% endif %}
 {% if _post %}
     {% for tag in _post.tags %}
         {% if tag.code_head %}
-            {{ tag.code_head | template }}
+            {{ tag.code_head | custom_code }}
         {% endif %}
     {% endfor %}
 {% endif %}
