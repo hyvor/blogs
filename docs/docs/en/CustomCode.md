@@ -13,7 +13,7 @@
 
 You can add custom code to customize your blog, add styles, or integrate third-party services like analytics.
 
-- All custom code can contain HTML or Twig code and has access to [theme variables](/docs/themes-templates#variables).
+- All custom code can contain HTML and [a limited set of Twig](#twig), with access to [theme variables](/docs/themes-templates#variables).
 - Head code will be added before the `</head>` tag.
 - Foot code will be added before the `</body>` tag.
 - There are three ways to add custom code to your blog:
@@ -41,6 +41,26 @@ You can also define custom code for a tag in **Settings → Tags → <IconPencil
 For example, posts that have SVG animations will need an additional Javascript library to play SVG animations. You can assign a "svg" tag to those posts and link to the Javascript library in the custom code of that tag.
 
 <DocsImage src={imgCustomCodeCustomCodeTag} alt="Custom code in tag settings" />
+
+<h2 id="twig">Using Twig in custom code</h2>
+
+Custom code can print [theme variables](/docs/themes-templates#variables) of the current page. For example, to send the post ID to an analytics script:
+
+```html
+{% if _post is defined %}
+<script>
+	analytics.track('post_view', { id: {{ _post.id | json_encode | raw }} });
+</script>
+{% endif %}
+```
+
+For security, custom code is rendered in a sandbox that only allows a small subset of Twig:
+
+- **Tags:** `if` and `for`
+- **Filters:** `escape` (or `e`), `raw`, `date`, `default`, `url_encode`, `json_encode`
+- **Tests:** `defined`, `empty`, `null`, `even`, `odd`, `iterable`, `divisible by`, `same as`
+
+Everything else, including other Twig tags, filters, functions, and the theme helpers (like `data()`, `lang`, `asset`, `include`, and `set`), is not available. If your custom code uses something that is not allowed, the page shows a rendering error. If you need more, [edit your theme](/docs/themes#editing) instead.
 
 <Divider margin={30} color="var(--border)" />
 

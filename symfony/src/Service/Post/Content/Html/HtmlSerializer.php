@@ -7,7 +7,7 @@ use App\Entity\Enum\Blog\SeoExternalLinksFollow;
 use App\Entity\Enum\ThemeFileFolder;
 use App\Service\CodeHighlight\Highlighter;
 use App\Service\Delivery\MimeTypes;
-use App\Service\Delivery\Twig\TwigRendererService;
+use App\Service\Delivery\Twig\MinimalTwigRenderer;
 use App\Service\Media\ImageResizeService;
 use App\Service\Media\MediaService;
 use App\Service\Post\Content\Marks;
@@ -29,7 +29,7 @@ class HtmlSerializer
     public function __construct(
         private PermalinkService $permalinkService,
         private ThemeFilesService $themeFilesService,
-        private TwigRendererService $twigRendererService,
+        private MinimalTwigRenderer $minimalTwigRenderer,
         private Highlighter $highlighter,
         private MediaService $mediaService,
         private ImageResizeService $imageResizeService,
@@ -178,7 +178,7 @@ class HtmlSerializer
             $template = strval(file_get_contents($this->projectDir . '/resources/twig/blocks/code.twig'));
         }
 
-        return $this->twigRendererService->renderString($template, [
+        return $this->minimalTwigRenderer->render($template, [
             'data' => [
                 'pre' => $pre,
                 'code' => $code,
@@ -235,7 +235,7 @@ class HtmlSerializer
         $tocHtml = new TocHtml($levels);
         $toc = $tocHtml->htmlFromNode($topNode);
 
-        return $this->twigRendererService->renderString($template, [
+        return $this->minimalTwigRenderer->render($template, [
             'toc' => $toc,
         ]);
     }
@@ -310,7 +310,7 @@ class HtmlSerializer
             $template = strval(file_get_contents($this->projectDir . '/resources/twig/blocks/bookmark.twig'));
         }
 
-        return $this->twigRendererService->renderString($template, [
+        return $this->minimalTwigRenderer->render($template, [
             // this object is a little different to support the historical bookmark template
             'data' => [
                 'url' => $data['final_url'],

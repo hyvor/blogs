@@ -15,17 +15,17 @@
 {% endif %}
 
 {% if _blog.code_foot %}
-    {{  _blog.code_foot | template }}
+    {{  _blog.code_foot | custom_code }}
 {% endif %}
 
 {% if _post.code_foot %}
-    {{ _post.code_foot | template }}
+    {{ _post.code_foot | custom_code }}
 {% endif %}
 
 {% if _post %}
     {% for tag in _post.tags %}
         {% if tag.code_foot %}
-            {{ tag.code_foot | template }}
+            {{ tag.code_foot | custom_code }}
         {% endif %}
     {% endfor %}
 {% endif %}

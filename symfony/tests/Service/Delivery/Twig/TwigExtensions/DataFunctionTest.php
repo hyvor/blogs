@@ -21,7 +21,7 @@ class DataFunctionTest extends KernelTestCase
      */
     private function render(string $template, array $context): string
     {
-        return $this->getService(TwigRendererService::class)->renderString($template, $context);
+        return $this->getService(TwigRendererService::class)->renderThemeString($template, $context);
     }
 
     public function test_throws_an_error_when_endpoint_is_not_set(): void

@@ -16,7 +16,7 @@ class RichSchemaFunctionTest extends KernelTestCase
      */
     private function render(string $template, array $context): string
     {
-        return $this->getService(TwigRendererService::class)->renderString($template, $context);
+        return $this->getService(TwigRendererService::class)->renderThemeString($template, $context);
     }
 
     public function test_gets_rich_schema(): void

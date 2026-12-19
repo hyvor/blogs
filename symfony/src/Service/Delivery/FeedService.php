@@ -6,7 +6,7 @@ use App\Api\Data\Factory\BlogObjectFactory;
 use App\Api\Data\Factory\PostObjectFactory;
 use App\Entity\Blog;
 use App\Entity\Language;
-use App\Service\Delivery\Twig\TwigRendererService;
+use App\Service\Delivery\Twig\MinimalTwigRenderer;
 use App\Service\Post\PostService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -14,7 +14,7 @@ class FeedService
 {
     public function __construct(
         private PostService $postService,
-        private TwigRendererService $twigRendererService,
+        private MinimalTwigRenderer $minimalTwigRenderer,
         private BlogObjectFactory $blogObjectFactory,
         private PostObjectFactory $postObjectFactory,
         #[Autowire('%kernel.project_dir%')]
@@ -40,6 +40,6 @@ class FeedService
 
         $templateContent = (string)file_get_contents($this->projectDir . '/resources/twig/_feed.twig');
 
-        return $this->twigRendererService->renderString($templateContent, $vars);
+        return $this->minimalTwigRenderer->render($templateContent, $vars);
     }
 }
