@@ -82,6 +82,35 @@ class StylesTest extends KernelTestCase
         $this->assertSame('body{color:red}', $response->content);
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function fileReadPayloads(): array
+    {
+        $target = ltrim(__FILE__, '/');
+        return [
+            'import url relative to root' => ['@import url(' . $target . ');'],
+            'import url quoted' => ['@import url("' . $target . '");'],
+            'import url traversal' => ['@import url("../../../../../../../../' . $target . '");'],
+            'url() embed no extension' => ['body{background:url(' . $target . ')}'],
+            'whole css is a path' => [__FILE__],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('fileReadPayloads')]
+    public function test_does_not_read_local_files(string $scss): void
+    {
+        $blog = $this->createBlogWithScss(scss: $scss);
+
+        $response = $this->pathMatcher()->match($blog, '/styles.css');
+
+        $this->assertStringNotContainsString('fileReadPayloads', (string) $response->content);
+        $this->assertStringNotContainsString(
+            base64_encode((string) file_get_contents(__FILE__)),
+            (string) $response->content
+        );
+    }
+
     public function test_shows_error_on_invalid_scss(): void
     {
         $blog = $this->createBlogWithScss(scss: '{');
