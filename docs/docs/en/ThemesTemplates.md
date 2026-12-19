@@ -17,11 +17,11 @@ We use <a href="https://twig.symfony.com/doc/3.x/" rel="nofollow">Twig 3.0</a> f
 For security, theme templates are rendered in a <a href="https://twig.symfony.com/doc/3.x/sandbox.html" rel="nofollow">Twig sandbox</a>. Only the following Twig features are available in themes. Using anything else results in a rendering error.
 
 - **Tags:** `apply`, `block`, `do`, `embed`, `extends`, `for`, `from`, `if`, `import`, `include`, `macro`, `set`, `use`, `with`
-- **Filters:** `abs`, `batch`, `capitalize`, `date`, `date_modify`, `default`, `escape` (`e`), `first`, `format`, `join`, `json_encode`, `keys`, `last`, `length`, `lower`, `merge`, `nl2br`, `number_format`, `raw`, `replace`, `reverse`, `round`, `slice`, `sort`, `split`, `striptags`, `title`, `trim`, `upper`, `url_encode`, `slug`, `plural`, `singular`, `country_name`, `currency_name`, `currency_symbol`, `language_name`, `locale_name`, `timezone_name`, `format_currency`, `format_number`, `format_datetime`, `format_date`, `format_time`, and our [helper filters](#helper-filters)
+- **Filters:** `abs`, `batch`, `capitalize`, `column`, `date`, `date_modify`, `default`, `escape` (`e`), `filter`, `find`, `first`, `format`, `join`, `json_encode`, `keys`, `last`, `length`, `lower`, `map`, `merge`, `nl2br`, `number_format`, `raw`, `reduce`, `replace`, `reverse`, `round`, `slice`, `sort`, `split`, `striptags`, `title`, `trim`, `upper`, `url_encode`, `slug`, `plural`, `singular`, `country_name`, `currency_name`, `currency_symbol`, `language_name`, `locale_name`, `timezone_name`, `format_currency`, `format_number`, `format_datetime`, `format_date`, `format_time`, and our [helper filters](#helper-filters)
 - **Functions:** `block`, `parent`, `include`, `cycle`, `date`, `max`, `min`, `random`, `range` (also used by the `..` operator), and our [helper functions](#helper-functions)
 - **Tests:** `defined`, `empty`, `null` (`none`), `even`, `odd`, `iterable`, `sequence`, `mapping`, `true`, `divisible by`, `same as`
 
-Notably, `map`, `filter`, `reduce`, `find`, `column`, `u`, `attribute`, `constant`, `source`, `template_from_string`, and `dump` are not available. The `sort` filter accepts only an arrow function as its comparator (ex: `posts|sort((a, b) => a.published_at <=> b.published_at)`).
+Filters that take a function (`map`, `filter`, `reduce`, `find`, `sort`, and the `has some` / `has every` operators) only accept <a href="https://twig.symfony.com/doc/3.x/templates.html#arrow-functions" rel="nofollow">arrow functions</a> (ex: `posts|map(p => p.title)`, `posts|sort((a, b) => a.published_at <=> b.published_at)`).
 
 Theme variables are plain values and arrays (not PHP objects), so you can read their properties (`post.title`) but cannot call methods on them.
 
@@ -360,11 +360,13 @@ Use the `data` function to fetch data from our [Data API](/docs/api-data).
 
 ```html
 <!-- Fetch data -->
-{% set recent_posts = data(endpoint="posts", sort="published_at DESC", limit="5") %}
+{% set recent_posts = data(endpoint="posts", sort="published_at DESC",
+limit="5") %}
 
 <!-- Render UI -->
 <div id="recent-posts">
-	{% for post in recent_posts.data %} {% include '_recent-post-card.twig' with post %} {% endfor %}
+  {% for post in recent_posts.data %} {% include '_recent-post-card.twig' with
+  post %} {% endfor %}
 </div>
 ```
 
