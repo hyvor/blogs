@@ -15,7 +15,6 @@ use App\Service\Route\PermalinkService;
 use App\Service\Theme\Exception\ThemeConfigParsingException;
 use App\Service\Theme\ThemeConfigService;
 use App\Service\Theme\ThemeFilesService;
-use MatthiasMullie\Minify;
 use ScssPhp\ScssPhp\Compiler;
 use ScssPhp\ScssPhp\Exception\SassException;
 
@@ -26,8 +25,7 @@ class StylesProcessor
         private ThemeConfigService $themeConfigService,
         private BunnyService $bunnyService,
         private PermalinkService $permalinkService,
-    ) {
-    }
+    ) {}
 
     public function process(Blog $blog, MatchedRoute $matchedRoute): ?DeliveryResponse
     {
@@ -77,10 +75,7 @@ class StylesProcessor
 
     private function minify(string $css): string
     {
-        $minifier = new Minify\CSS();
-        /**
-         * the comment at the start is a fix for a security issue that allows reading any file
-         */
+        $minifier = new SafeCssMinifier();
         $minifier->add('/**/' . $css);
         return $minifier->minify();
     }
