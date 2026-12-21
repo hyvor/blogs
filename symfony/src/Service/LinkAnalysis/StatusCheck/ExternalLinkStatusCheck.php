@@ -7,7 +7,7 @@ use App\Service\AppConfig;
 use App\Service\LinkAnalysis\Dto\StatusResult;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use App\Service\Http\UntrustedHttpClient;
 
 class ExternalLinkStatusCheck implements LinkStatusCheckInterface
 {
@@ -20,7 +20,7 @@ class ExternalLinkStatusCheck implements LinkStatusCheckInterface
     private const int CHUNK_SIZE = 100;
 
     public function __construct(
-        private HttpClientInterface $httpClient,
+        private UntrustedHttpClient $httpClient,
         private LoggerInterface $logger,
         private AppConfig $appConfig,
     ) {}
@@ -57,22 +57,19 @@ class ExternalLinkStatusCheck implements LinkStatusCheckInterface
                     'max_duration' => 10,
                     'headers' => ['User-Agent' => $this->appConfig->getHttpBotUserAgent()],
                 ]);
-            } // @codeCoverageIgnoreStart
-            catch (TransportExceptionInterface $e) {
-                // this is thrown when an unsupported option is passed
-                // this should not usually happen
-                $this->logger->critical('Unsupported option passed to the HTTP client in external status check', [
+            } catch (TransportExceptionInterface $e) {
+                // thrown before any request is sent: unresolvable host,
+                // host resolving to a private network (blocked), or an invalid option
+                $this->logger->info('External link status check request failed', [
                     'url' => $url,
                     'exception' => $e->getMessage(),
                 ]);
                 $statuses[$url] = new StatusResult(
                     LinkAnalyzerCheckType::EXTERNAL,
-                    500,
-                    ignored: true,
-                    ignoreReason: IgnoreReason::INTERNAL_ERROR,
-                    comment: 'Unsupported option passed to the HTTP client',
+                    0,
+                    comment: 'connection error',
                 );
-            } // @codeCoverageIgnoreEnd
+            }
         }
 
         foreach ($responses as $url => $response) {

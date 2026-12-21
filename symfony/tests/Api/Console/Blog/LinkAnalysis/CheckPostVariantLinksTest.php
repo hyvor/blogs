@@ -12,6 +12,7 @@ use App\Tests\Factory\PostFactory;
 use App\Tests\Factory\PostVariantFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use App\Tests\FakeDns;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -49,6 +50,14 @@ class CheckPostVariantLinksTest extends ApiTestCase
         });
 
         static::getContainer()->set(HttpClientInterface::class, $client);
+        // mocked hosts must resolve to a public IP for UntrustedHttpClient
+        FakeDns::set(['hyvor.com', 'endpoint.com']);
+    }
+
+    protected function tearDown(): void
+    {
+        FakeDns::set([]);
+        parent::tearDown();
     }
 
     public function test_returns_404_when_post_variant_not_on_blog(): void

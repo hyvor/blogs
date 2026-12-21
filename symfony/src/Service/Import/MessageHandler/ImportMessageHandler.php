@@ -21,7 +21,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use App\Service\Http\UntrustedHttpClient;
 
 #[AsMessageHandler]
 class ImportMessageHandler
@@ -35,7 +35,7 @@ class ImportMessageHandler
         private MediaService $mediaService,
         private PermalinkService $permalinkService,
         private PostContentService $postContentService,
-        private HttpClientInterface $httpClient,
+        private UntrustedHttpClient $httpClient,
         private AppConfig $appConfig,
     ) {
     }

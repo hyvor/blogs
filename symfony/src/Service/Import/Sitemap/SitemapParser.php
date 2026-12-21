@@ -13,7 +13,7 @@ use App\Service\Import\Sitemap\PageScraper\PageScraperOptions;
 use App\Service\Post\Content\PostContentService;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use App\Service\Http\UntrustedHttpClient;
 
 class SitemapParser extends ParserAbstract
 {
@@ -21,7 +21,7 @@ class SitemapParser extends ParserAbstract
         private readonly Blog $blog,
         private readonly string $sitemapUrl,
         private readonly PageScraperOptions $pageScraperOptions,
-        private readonly HttpClientInterface $httpClient,
+        private readonly UntrustedHttpClient $httpClient,
         private AppConfig $appConfig
     ) {
     }

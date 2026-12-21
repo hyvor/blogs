@@ -10,6 +10,7 @@ use App\Service\Post\Content\PostContentService;
 use App\Tests\Factory\BlogFactory;
 use Hyvor\Internal\Bundle\Testing\KernelTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use App\Service\Http\UntrustedHttpClient;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -38,7 +39,7 @@ class SitemapParserTest extends KernelTestCase
             $blog,
             $sitemapUrl,
             new PageScraperOptions(contentSelector: 'article'),
-            $this->getService(HttpClientInterface::class),
+            $this->getService(UntrustedHttpClient::class),
             $this->getService(AppConfig::class),
         );
     }
@@ -122,6 +123,34 @@ class SitemapParserTest extends KernelTestCase
 
         $this->expectException(ParserException::class);
         $this->expectExceptionMessage('Error cannot_fetch while scraping https://example.com/page1');
+
+        $parser->parse();
+    }
+
+    /** @throws ParserException */
+    public function test_blocks_private_network_sitemap_and_page_urls(): void
+    {
+        // public sitemap listing a private page
+        $parser = $this->parser([
+            'https://example.com/sitemap.txt' => new MockResponse('http://10.0.0.5/page1'),
+            'http://10.0.0.5/page1' => new MockResponse('<article>secret</article>'),
+        ]);
+
+        $this->expectException(ParserException::class);
+        $this->expectExceptionMessage('Error cannot_fetch while scraping http://10.0.0.5/page1');
+
+        $parser->parse();
+    }
+
+    /** @throws ParserException */
+    public function test_blocks_private_network_sitemap_url(): void
+    {
+        $parser = $this->parser([
+            'http://169.254.169.254/sitemap.txt' => new MockResponse('https://example.com/page1'),
+        ], 'http://169.254.169.254/sitemap.txt');
+
+        $this->expectException(ParserException::class);
+        $this->expectExceptionMessage('Cannot fetch sitemap');
 
         $parser->parse();
     }

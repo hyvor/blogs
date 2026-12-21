@@ -10,7 +10,7 @@ use App\Service\Post\Content\PostContentService;
 use DOMDocument;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use App\Service\Http\UntrustedHttpClient;
 
 class PageScraper
 {
@@ -31,7 +31,7 @@ class PageScraper
         private readonly Blog $blog,
         private readonly string $url,
         private readonly PageScraperOptions $options,
-        private readonly HttpClientInterface $httpClient,
+        private readonly UntrustedHttpClient $httpClient,
         private readonly string $httpBotUserAgent,
     ) {
         libxml_use_internal_errors(true);

@@ -21,7 +21,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\String\UnicodeString;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use App\Service\Http\ResponseTooLargeException;
+use App\Service\Http\UntrustedHttpClient;
 
 class MediaService
 {
@@ -45,7 +46,7 @@ class MediaService
         private EntityManagerInterface $em,
         private Filesystem $filesystem,
         private EventDispatcherInterface $ed,
-        private HttpClientInterface $httpClient,
+        private UntrustedHttpClient $httpClient,
         private PermalinkService $permalinkService,
         private UpdateBlogUrlLock $updateBlogUrlLock,
         private MessageBusInterface $bus
@@ -207,10 +208,15 @@ class MediaService
     public function uploadFromUrl(Blog $blog, string $url, ?int $postId = null): Media
     {
         try {
-            $response = $this->httpClient->request('GET', $url, ['timeout' => 10]);
+            $response = $this->httpClient->request('GET', $url, [
+                'timeout' => 10,
+                'extra' => ['max_response_bytes' => Limit::MAX_MEDIA_UPLOAD_SIZE],
+            ]);
             $content = $response->getContent();
-        } catch (HttpClientExceptionInterface) {
-            throw new MediaException('Error while fetching image file');
+        } catch (HttpClientExceptionInterface $e) {
+            throw new MediaException(
+                ResponseTooLargeException::isCauseOf($e) ? 'File size is too large' : 'Error while fetching image file'
+            );
         }
 
         if ($content === '') {

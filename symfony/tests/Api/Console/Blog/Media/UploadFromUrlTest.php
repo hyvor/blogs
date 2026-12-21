@@ -108,4 +108,21 @@ class UploadFromUrlTest extends ApiTestCase
             (string)$this->client->getResponse()->getContent(),
         );
     }
+
+    public function test_blocks_private_network_urls(): void
+    {
+        $blog = BlogFactory::createOne(['subdomain' => 'upload-from-url-ssrf', 'organization_id' => 2003]);
+        $user = UserFactory::createOne(['blog' => $blog, 'status' => UserStatus::ACTIVE]);
+        $this->enableBilling(2003);
+
+        $mockClient = new MockHttpClient(new MockResponse('secret'));
+        static::getContainer()->set(HttpClientInterface::class, $mockClient);
+
+        $this->consoleBlogApi('POST', $blog, '/media/from-url', [
+            'url' => 'http://169.254.169.254/latest/meta-data/iam',
+        ], user: $user);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(0, $mockClient->getRequestsCount());
+    }
 }

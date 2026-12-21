@@ -9,12 +9,27 @@ use App\Service\LinkAnalysis\StatusCheck\IgnoreReason;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use App\Service\Http\UntrustedHttpClient;
+use App\Tests\FakeDns;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 #[CoversClass(ExternalLinkStatusCheck::class)]
 class ExternalStatusCheckTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // mocked hosts must resolve to a public IP for UntrustedHttpClient
+        FakeDns::set(['example.com', 'protected.example.com']);
+    }
+
+    protected function tearDown(): void
+    {
+        FakeDns::set([]);
+        parent::tearDown();
+    }
+
     /**
      * @param array<string, MockResponse> $mockResponses
      * @return array<string, StatusResult>
@@ -22,7 +37,7 @@ class ExternalStatusCheckTest extends TestCase
     private function check(array $mockResponses): array
     {
         $client = new MockHttpClient($mockResponses);
-        $checker = new ExternalLinkStatusCheck($client, new NullLogger(), new AppConfig(version: '1.0', domainApp: 'example.com'));
+        $checker = new ExternalLinkStatusCheck(new UntrustedHttpClient($client), new NullLogger(), new AppConfig(version: '1.0', domainApp: 'example.com'));
         return $checker->check(array_keys($mockResponses));
     }
 
@@ -41,7 +56,7 @@ class ExternalStatusCheckTest extends TestCase
         $client = new MockHttpClient([
             new MockResponse('', ['error' => 'Connection refused']),
         ]);
-        $checker = new ExternalLinkStatusCheck($client, new NullLogger(), new AppConfig(version: '1.0', domainApp: 'example.com'));
+        $checker = new ExternalLinkStatusCheck(new UntrustedHttpClient($client), new NullLogger(), new AppConfig(version: '1.0', domainApp: 'example.com'));
         $statuses = $checker->check(['https://example.com']);
 
         $this->assertSame(0, $statuses['https://example.com']->httpStatus);
@@ -55,7 +70,7 @@ class ExternalStatusCheckTest extends TestCase
             'response_headers' => ['cf-mitigated: challenge'],
         ]);
         $client = new MockHttpClient([$response]);
-        $checker = new ExternalLinkStatusCheck($client, new NullLogger(), new AppConfig(version: '1.0', domainApp: 'example.com'));
+        $checker = new ExternalLinkStatusCheck(new UntrustedHttpClient($client), new NullLogger(), new AppConfig(version: '1.0', domainApp: 'example.com'));
         $statuses = $checker->check(['https://protected.example.com']);
 
         $result = $statuses['https://protected.example.com'];
@@ -82,5 +97,17 @@ class ExternalStatusCheckTest extends TestCase
 
         $this->assertSame(404, $statuses['https://example.com/missing']->httpStatus);
         $this->assertFalse($statuses['https://example.com/missing']->ignored);
+    }
+
+    public function test_private_network_urls_are_not_requested(): void
+    {
+        $client = new MockHttpClient(new MockResponse('OK', ['http_code' => 200]));
+        $checker = new ExternalLinkStatusCheck(new UntrustedHttpClient($client), new NullLogger(), new AppConfig(version: '1.0', domainApp: 'example.com'));
+
+        $statuses = $checker->check(['http://192.168.1.1/admin']);
+
+        $this->assertSame(0, $statuses['http://192.168.1.1/admin']->httpStatus);
+        $this->assertSame('connection error', $statuses['http://192.168.1.1/admin']->comment);
+        $this->assertSame(0, $client->getRequestsCount());
     }
 }

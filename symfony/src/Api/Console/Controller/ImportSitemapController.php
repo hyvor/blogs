@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use App\Service\Http\UntrustedHttpClient;
 
 class ImportSitemapController
 {
@@ -28,7 +28,7 @@ class ImportSitemapController
         private ConsoleApiAuthorizationListener $blogAuthListener,
         private ImportService $importService,
         private MessageBusInterface $bus,
-        private HttpClientInterface $httpClient,
+        private UntrustedHttpClient $httpClient,
         private PostContentService $postContentService,
         private AppConfig $appConfig,
     ) {

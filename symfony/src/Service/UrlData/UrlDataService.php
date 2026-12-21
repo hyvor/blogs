@@ -8,7 +8,8 @@ use Hyvor\Unfold\Exception\UnfoldException;
 use Hyvor\Unfold\Unfold;
 use Hyvor\Unfold\UnfoldConfig;
 use Symfony\Component\Clock\ClockAwareTrait;
-use Psr\Http\Client\ClientInterface;
+use App\Service\Http\UntrustedHttpClient;
+use Symfony\Component\HttpClient\Psr18Client;
 
 class UrlDataService
 {
@@ -17,14 +18,14 @@ class UrlDataService
 
     public function __construct(
         private EntityManagerInterface $em,
-        private ClientInterface $httpClient,
+        private UntrustedHttpClient $httpClient,
     ) {
     }
 
     private function getUnfoldConfig(): UnfoldConfig
     {
         return new UnfoldConfig(
-            httpClient: $this->httpClient,
+            httpClient: new Psr18Client($this->httpClient),
             httpUserAgent: 'Unfold PHP Client (Hyvor Blogs)'
         );
     }

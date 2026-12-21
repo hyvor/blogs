@@ -8,6 +8,7 @@ use App\Service\Post\Content\PostContentService;
 use App\Tests\Factory\BlogFactory;
 use Hyvor\Internal\Bundle\Testing\KernelTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use App\Service\Http\UntrustedHttpClient;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -25,7 +26,7 @@ class PageScraperTest extends KernelTestCase
             $blog,
             'https://example.com/page',
             $options,
-            $this->getService(HttpClientInterface::class),
+            $this->getService(UntrustedHttpClient::class),
             'TestBot/1.0'
         );
     }

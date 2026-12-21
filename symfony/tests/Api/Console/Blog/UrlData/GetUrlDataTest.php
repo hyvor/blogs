@@ -160,4 +160,22 @@ HTML);
         $this->assertIsString($html);
         $this->assertStringContainsString('<iframe', $html);
     }
+
+    public function test_link_blocks_private_network_urls(): void
+    {
+        $mockClient = new MockHttpClient(new MockResponse('<title>secret</title>'));
+        static::getContainer()->set(HttpClientInterface::class, $mockClient);
+
+        [$blog, $user] = BlogFactory::createOneWithUser(['subdomain' => 'url-data-ssrf']);
+
+        $this->consoleBlogApi(
+            'GET',
+            $blog,
+            '/url-data?url=' . urlencode('http://127.0.0.1:8080/admin') . '&type=link',
+            user: $user,
+        );
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(0, $mockClient->getRequestsCount());
+    }
 }
